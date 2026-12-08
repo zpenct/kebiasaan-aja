@@ -110,9 +110,9 @@ const SHOTS: Shot[] = [
       await tab(p, 'stats');
     },
     rows: async () => 'min',
-    tolerance: 0.03,
+    tolerance: 0.04,
     reason:
-      'total catatan memakai countDone (PRD 8.6), warna heatmap mengikuti warna kebiasaan, tinggi halaman berbeda 1 px CSS',
+      'total catatan memakai countDone (PRD 8.6), warna heatmap mengikuti warna kebiasaan, jarak 12 px antara kartu ringkasan dan kartu kebiasaan (prototipe tanpa jarak, atas permintaan pemilik)',
   },
   {
     name: '03-tambah',

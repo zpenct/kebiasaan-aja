@@ -780,3 +780,8 @@ button {
     transition: none !important;
   }
 }
+
+#statsList {
+  display: grid;
+  gap: var(--sp-12);
+}

@@ -101,7 +101,9 @@ test('manifest dan ikon valid', async ({ page, request }) => {
   expect(purposes).toEqual(['192x192', '512x512', '512x512:maskable']);
   for (const i of m.icons) expect((await request.get(i.src)).ok()).toBe(true);
   expect((await request.get('/icons/apple-touch-icon-180.png')).ok()).toBe(true);
-  expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe('#F4F6F3');
+  expect(await page.locator('meta[name="theme-color"]').first().getAttribute('content')).toBe(
+    '#F4F6F3',
+  );
   expect(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')).toBe(
     '/icons/apple-touch-icon-180.png',
   );
