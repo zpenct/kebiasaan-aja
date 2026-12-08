@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { NOW, openApp, row, tab } from './helpers';
 
@@ -53,6 +54,26 @@ for (const scheme of ['light', 'dark'] as const) {
       await audit(page, 'bagikan-edit');
       await page.getByRole('button', { name: 'Selesai' }).click();
       await audit(page, 'bagikan-hasil');
+    });
+
+    test('Wrapped: kartu ajakan dan semua layar cerita', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-08T08:00:00+08:00'));
+      await page.goto('/');
+      await expect(page.locator('#todayList .row').first()).toBeVisible();
+      await tab(page, 'settings');
+      await page
+        .locator('#importBox')
+        .fill(readFileSync('migrasi/kebiasaan-impor-dari-loop.json', 'utf8'));
+      page.once('dialog', (d) => void d.accept());
+      await page.getByRole('button', { name: 'Impor data' }).click();
+      await tab(page, 'today');
+      await audit(page, 'wrapped-ajakan');
+      await page.getByRole('button', { name: 'Buka Wrapped' }).click();
+      for (let i = 0; i < 8; i++) {
+        await page.waitForTimeout(150);
+        await audit(page, `wrapped-layar-${i + 1}`);
+        await page.keyboard.press('ArrowRight');
+      }
     });
 
     test('banner pengingat', async ({ page }) => {
