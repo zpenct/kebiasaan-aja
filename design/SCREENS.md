@@ -198,7 +198,7 @@ Perilaku:
 
 ## Layar 7: Wrapped (v1.1, hanya Desember)
 
-Acuan: `screens/08-wrapped-ajakan.png` dan `screens/wrapped/01-pembuka.png` sampai `08-ringkasan.png`. Dibuat dari implementasi dengan gerak dimatikan (reduced motion), karena belum ada prototipe.
+Acuan: `screens/08-wrapped-ajakan.png`, `screens/09-wrapped-pengaturan.png`, dan `screens/wrapped/01-pembuka.png` sampai `08-ringkasan.png`. Dibuat dari implementasi dengan gerak dimatikan (reduced motion), karena belum ada prototipe.
 
 Aturan hitung dan kepribadian ada di `PRD.md` 8.10. Warna dan gerak ada di `DESIGN-SYSTEM.md` 7.19.
 
@@ -209,6 +209,14 @@ Tampil di bawah banner pengingat, di atas strip hari. Hanya di Desember dan bila
 - Eyebrow: "WRAPPED 2026" (tahun berjalan).
 - Judul: "Lihat ceritamu tahun ini".
 - Tombol utama: "Buka Wrapped". Tombol tautan: "Nanti" (menyembunyikan kartu sampai besok).
+
+### Kartu di Pengaturan
+
+Kartu pertama di Pengaturan, hanya di Desember dengan syarat data yang sama. Tidak terpengaruh "Nanti", supaya Wrapped selalu bisa dibuka lagi sepanjang Desember.
+
+- Judul: "Wrapped 2026" (tahun berjalan).
+- Catatan: "Ringkasan setahun kebiasaanmu. Tersedia sepanjang Desember."
+- Tombol ghost: "Buka Wrapped".
 
 ### Cerita (layar penuh)
 

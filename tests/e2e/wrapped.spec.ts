@@ -59,6 +59,35 @@ test.describe('Wrapped: kapan tersedia', () => {
   });
 });
 
+test.describe('Wrapped: kartu di Pengaturan', () => {
+  test('tetap bisa dibuka setelah kartu ajakan ditutup dengan Nanti', async ({ page }) => {
+    await boot(page, DEC);
+    await importLoop(page);
+    await page.getByRole('button', { name: 'Nanti' }).click();
+    await expect(cta(page)).toHaveCount(0);
+    await tab(page, 'settings');
+    const card = page.locator('#wrappedSettings .card');
+    await expect(card).toContainText('Wrapped 2026');
+    await expect(card).toContainText('Ringkasan setahun kebiasaanmu. Tersedia sepanjang Desember.');
+    expect(await noHorizontalScroll(page)).toBe(true);
+    await card.getByRole('button', { name: 'Buka Wrapped' }).click();
+    await expect(page.locator('#wrapped')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(card.getByRole('button', { name: 'Buka Wrapped' })).toBeFocused();
+  });
+
+  test('tidak tampil di luar Desember atau pada data contoh', async ({ page }) => {
+    await openApp(page, NOW);
+    await tab(page, 'settings');
+    await expect(page.locator('#wrappedSettings .card')).toHaveCount(0);
+    await page.goto('/');
+    await boot(page, NOV);
+    await importLoop(page);
+    await tab(page, 'settings');
+    await expect(page.locator('#wrappedSettings .card')).toHaveCount(0);
+  });
+});
+
 test.describe('Wrapped: cerita', () => {
   test.beforeEach(async ({ page }) => {
     await boot(page, DEC);

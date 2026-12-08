@@ -45,6 +45,20 @@ export function renderWrappedCta(): void {
     `<button class="link" type="button" data-dismiss-wrapped>Nanti</button></div></section>`;
 }
 
+/** Kartu di Pengaturan: Wrapped tetap bisa dibuka sepanjang Desember, walau kartu ajakan ditutup. */
+export function renderWrappedSettings(): void {
+  const box = $('#wrappedSettings');
+  const t = today();
+  if (!wrappedAvailable(state.habits, t)) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML =
+    `<div class="card"><h2 class="card-title">Wrapped ${t.getFullYear()}</h2>` +
+    `<p class="note">Ringkasan setahun kebiasaanmu. Tersedia sepanjang Desember.</p>` +
+    `<button class="btn ghost" type="button" data-open-wrapped>Buka Wrapped</button></div>`;
+}
+
 // ---------- token dan berkas ----------
 
 function readTokens(): WrTokens {
@@ -284,6 +298,11 @@ export function initWrapped(): void {
       writeDismissed(dkey(today()));
       renderWrappedCta();
     }
+  });
+
+  $('#wrappedSettings').addEventListener('click', (e) => {
+    const open = (e.target as HTMLElement).closest<HTMLElement>('[data-open-wrapped]');
+    if (open) openWrapped(open);
   });
 
   $('#wrClose').addEventListener('click', closeWrapped);

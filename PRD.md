@@ -190,7 +190,7 @@ Berdasarkan total catatan selesai di semua kebiasaan: 10, 50, 100, 365, dan 1.00
 
 Ringkasan setahun, dihitung dari semua kebiasaan, termasuk yang diarsipkan (sejalan dengan 8.9). Seluruhnya dihitung di perangkat dari data `done`. Tidak ada data yang dikirim ke mana pun.
 
-**Kapan tersedia.** Hanya jika bulan lokal adalah Desember. Tahunnya adalah tahun berjalan, dihitung dari 1 Januari sampai hari ini. Di luar Desember tidak ada tombol dan tidak ada layar Wrapped. Tidak ada Wrapped bulanan atau 12 bulan.
+**Kapan tersedia.** Hanya jika bulan lokal adalah Desember. Tahunnya adalah tahun berjalan, dihitung dari 1 Januari sampai hari ini. Di luar Desember tidak ada tombol dan tidak ada layar Wrapped. Di Desember, selain kartu ajakan di Hari ini (yang bisa ditutup per hari), ada kartu di Pengaturan yang selalu bisa membukanya. Tidak ada Wrapped bulanan atau 12 bulan.
 
 **Syarat data.** Minimal 14 hari berbeda yang memiliki sedikitnya satu catatan selesai di tahun itu. Kurang dari itu, Wrapped tidak ditawarkan.
 
@@ -242,7 +242,7 @@ Ringkasan setahun, dihitung dari semua kebiasaan, termasuk yang diarsipkan (seja
 | F-11 | Ekspor jadwal ke kalender | Setiap kebiasaan bisa diekspor sebagai berkas .ics dengan pengulangan sesuai hari yang dijadwalkan. |
 | F-12 | Ubah kebiasaan | Mengetuk nama kebiasaan di Hari ini membuka sheet Ubah. Nama, warna, ikon, hari, waktu, dan (untuk terukur) satuan, target, aturan target bisa diubah dan tersimpan di IndexedDB. Validasi sama dengan Tambah. Jenis tidak bisa diubah. |
 | F-13 | Arsip kebiasaan | Kebiasaan bisa diarsipkan dari sheet Ubah. Kebiasaan arsip tidak tampil di Hari ini dan Statistik, tetapi riwayatnya tersimpan. Di Pengaturan, pengguna bisa memulihkannya atau menghapusnya permanen. |
-| F-14 | Wrapped (v1.1) | Di bulan Desember, kartu ajakan "Wrapped" tampil di Hari ini bila syarat data terpenuhi. Mengetuknya membuka cerita layar penuh sesuai 8.10. Tiap layar bisa diunduh sebagai PNG 1080 x 1920, dan layar terakhir bisa dibagikan. Di luar Desember tidak ada akses. |
+| F-14 | Wrapped (v1.1) | Di bulan Desember, kartu ajakan "Wrapped" tampil di Hari ini bila syarat data terpenuhi. Mengetuknya membuka cerita layar penuh sesuai 8.10. Tiap layar bisa diunduh sebagai PNG 1080 x 1920, dan layar terakhir bisa dibagikan. Di luar Desember tidak ada akses. Kartu di Pengaturan selalu bisa membukanya sepanjang Desember. |
 
 ## 10. Kebutuhan non-fungsional
 

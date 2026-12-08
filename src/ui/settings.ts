@@ -10,6 +10,7 @@ import { notificationsSupported, scheduleReminders } from './notifications';
 import { showError } from './notify';
 import { refresh } from './router';
 import { removeHabit, setHabits, state, upsertHabit } from './state';
+import { renderWrappedSettings } from './wrapped';
 
 const ARM_MS = 4000;
 let armedDelete: string | null = null;
@@ -25,6 +26,7 @@ const shortDate = (k: string): string => {
 };
 
 export function renderSettings(): void {
+  renderWrappedSettings();
   const active = activeHabits(state.habits);
   const archived = archivedHabits(state.habits);
   const total = totalDone(state.habits, today());

@@ -47,6 +47,18 @@ test('kartu ajakan di Hari ini', async ({ page }) => {
   );
 });
 
+test('kartu Wrapped di Pengaturan', async ({ page }) => {
+  await boot(page);
+  await tab(page, 'settings');
+  await page.waitForTimeout(300);
+  compare(
+    'wrapped-pengaturan',
+    await page.screenshot({ fullPage: true }),
+    'design/screens/09-wrapped-pengaturan.png',
+    TOLERANCE,
+  );
+});
+
 test('semua layar cerita (tampilan)', async ({ page }) => {
   await boot(page);
   await page.getByRole('button', { name: 'Buka Wrapped' }).click();
