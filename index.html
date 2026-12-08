@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F4F6F3" />
+    <meta
+      name="description"
+      content="Pelacak kebiasaan harian. Data tersimpan di perangkat, bisa dipakai offline."
+    />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
+    <title>Kebiasaan Harian</title>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <p class="eyebrow" id="dateLabel"></p>
+        <h1 id="screenTitle">Hari ini</h1>
+      </header>
+
+      <main>
+        <div id="appError" class="banner error" role="alert" hidden></div>
+
+        <!-- Hari ini -->
+        <section id="v-today" class="stack" aria-label="Hari ini">
+          <div id="reminder"></div>
+          <div class="week" id="week" role="group" aria-label="Pilih tanggal"></div>
+          <div class="card summary">
+            <div>
+              <p class="big" id="sumCount">0/0</p>
+              <p class="muted" id="sumText" style="margin: 0"></p>
+            </div>
+            <div class="bar" role="progressbar" aria-label="Progres hari ini" id="sumProgress">
+              <span id="sumBar"></span>
+            </div>
+          </div>
+          <ul class="list" id="todayList"></ul>
+        </section>
+
+        <!-- Statistik -->
+        <section id="v-stats" class="stack" aria-label="Statistik" hidden>
+          <div class="chips" id="periodTabs" role="group" aria-label="Rentang statistik"></div>
+          <div id="statsList"></div>
+        </section>
+
+        <!-- Tambah -->
+        <section id="v-add" aria-label="Kebiasaan baru" hidden>
+          <form id="addForm" class="card" novalidate></form>
+        </section>
+
+        <!-- Pengaturan -->
+        <section id="v-settings" class="stack" aria-label="Pengaturan" hidden>
+          <div class="card">
+            <h2 class="card-title">Data di perangkat ini</h2>
+            <p class="note" id="storeInfo"></p>
+            <p class="note flush">
+              Tidak ada akun dan tidak ada server. Data hanya tersimpan di perangkat ini.
+            </p>
+          </div>
+          <div class="card" id="archiveCard" hidden>
+            <h2 class="card-title">Kebiasaan diarsipkan</h2>
+            <p class="note">
+              Tidak tampil di Hari ini dan Statistik. Riwayatnya tetap ada di ekspor.
+            </p>
+            <ul class="archive-list" id="archiveList"></ul>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Ekspor</h2>
+            <p class="note">Salin cadangan dalam format JSON, lalu simpan di tempat yang aman.</p>
+            <div class="field">
+              <textarea id="exportBox" readonly aria-label="Data ekspor"></textarea>
+            </div>
+            <div class="row-actions">
+              <button class="btn ghost" id="copyBtn" type="button">Salin data</button>
+              <button class="btn ghost" id="downloadBtn" type="button">Unduh berkas</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Impor</h2>
+            <p class="note">Tempel isi cadangan JSON. Data sekarang akan diganti.</p>
+            <div class="field">
+              <textarea
+                id="importBox"
+                aria-label="Data impor"
+                placeholder="Tempel JSON di sini"
+              ></textarea>
+              <p class="err" id="importErr" role="alert"></p>
+            </div>
+            <div class="row-actions">
+              <button class="btn ghost" id="importBtn" type="button">Impor data</button>
+              <button class="btn ghost" id="importFileBtn" type="button">Pilih berkas</button>
+            </div>
+            <input type="file" id="importFile" accept="application/json,.json" hidden />
+          </div>
+          <div class="card">
+            <h2 class="card-title">Kalender</h2>
+            <p class="note">
+              Pengingat muncul saat aplikasi dibuka. Untuk pengingat di luar aplikasi, ekspor jadwal
+              ke kalender.
+            </p>
+            <div class="btn-stack">
+              <button class="btn ghost" id="icsBtn" type="button">Ekspor ke kalender</button>
+              <button class="btn ghost" id="notifBtn" type="button" hidden>
+                Aktifkan notifikasi pengingat
+              </button>
+            </div>
+            <p class="err lazy" id="notifMsg" role="status"></p>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Hapus semua</h2>
+            <p class="note">Semua kebiasaan dan riwayatnya akan hilang. Ekspor dulu bila perlu.</p>
+            <button class="btn danger" id="resetBtn" type="button">Hapus semua data</button>
+          </div>
+          <p class="note flush" id="backupNote">
+            Cadangkan data secara berkala: ekspor sekali seminggu dan simpan berkasnya di tempat
+            lain. Di Safari iPhone, data situs bisa dihapus bila aplikasi lama tidak dibuka.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <!-- Sheet: Ubah kebiasaan -->
+    <div
+      class="sheet"
+      id="editSheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="editTitle"
+      hidden
+    >
+      <div class="sheet-inner">
+        <header class="sheet-head">
+          <button class="link" id="editClose" type="button">Batal</button>
+          <h2 id="editTitle">Ubah kebiasaan</h2>
+          <span class="spacer" aria-hidden="true"></span>
+        </header>
+        <form id="editForm" class="card" novalidate></form>
+        <hr class="sheet-sep" />
+        <p class="note">
+          Kebiasaan hilang dari Hari ini dan Statistik. Riwayatnya tetap tersimpan dan bisa
+          dipulihkan dari Pengaturan.
+        </p>
+        <button class="btn ghost" id="archiveBtn" type="button">Arsipkan kebiasaan</button>
+      </div>
+    </div>
+
+    <!-- Sheet: Bagikan streak -->
+    <div
+      class="sheet"
+      id="shareSheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shareTitle"
+      hidden
+    >
+      <div class="sheet-inner">
+        <header class="sheet-head">
+          <button class="link" id="shareClose" type="button">Tutup</button>
+          <h2 id="shareTitle">Bagikan streak</h2>
+          <span class="spacer" aria-hidden="true"></span>
+        </header>
+
+        <div id="stepSource" class="stack">
+          <p class="note">Pilih foto sebagai latar. Kartu streak akan ditumpuk di atasnya.</p>
+          <button class="btn" id="srcCam" type="button">Ambil foto dengan kamera</button>
+          <button class="btn ghost" id="srcGal" type="button">Pilih dari galeri</button>
+          <button class="btn ghost" id="srcNone" type="button">
+            Tanpa foto, pakai warna kebiasaan
+          </button>
+          <input type="file" id="camIn" accept="image/*" capture="environment" hidden />
+          <input type="file" id="galIn" accept="image/*" hidden />
+        </div>
+
+        <div id="stepEdit" class="stack" hidden>
+          <canvas
+            id="shareCanvas"
+            width="1080"
+            height="1350"
+            role="img"
+            aria-label="Pratinjau kartu streak"
+          ></canvas>
+          <span class="label">Kebiasaan</span>
+          <div class="chips" id="shareHabit" role="group" aria-label="Pilih kebiasaan"></div>
+          <span class="label">Gaya</span>
+          <div class="chips" id="shareStyle" role="group" aria-label="Gaya kartu"></div>
+          <button class="btn ghost" id="shareRetake" type="button">Ganti foto</button>
+          <button class="btn" id="shareDone" type="button">Selesai</button>
+        </div>
+
+        <div id="stepResult" class="stack" hidden>
+          <img id="shareResult" alt="Kartu streak siap dibagikan" />
+          <div class="row-actions" id="shareActions">
+            <button class="btn" id="shareNative" type="button" hidden>Bagikan</button>
+            <button class="btn ghost" id="shareDownload" type="button">Unduh PNG</button>
+          </div>
+          <p class="note">Tahan gambar untuk menyimpan, lalu bagikan dari galeri.</p>
+          <button class="btn ghost" id="shareBack" type="button">Ubah lagi</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Navigasi utama">
+      <button type="button" data-view="today" aria-current="page">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <rect x="3" y="4" width="18" height="17" rx="3" />
+          <path d="M3 9h18M8 2v4M16 2v4" />
+        </svg>
+        Hari ini
+      </button>
+      <button type="button" data-view="stats">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+        </svg>
+        Statistik
+      </button>
+      <button type="button" data-view="add">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v8M8 12h8" />
+        </svg>
+        Tambah
+      </button>
+      <button type="button" data-view="settings">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"
+          />
+        </svg>
+        Pengaturan
+      </button>
+    </nav>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
