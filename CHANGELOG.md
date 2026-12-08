@@ -1,0 +1,50 @@
+# Catatan rilis
+
+## 1.0.0 (8 Desember 2026)
+
+Rilis pertama Kebiasaan Harian, aplikasi web yang bisa dipasang (PWA). Semua data tersimpan di perangkat. Tidak ada akun, server, atau sinkronisasi.
+
+### Fitur
+
+- Kebiasaan ya/tidak dan terukur (satuan, target minimal atau maksimal), dengan jadwal hari dan waktu pengingat.
+- Hari ini: strip 7 hari, ringkasan, centang, kontrol angka, dan isi tanggal sebelumnya.
+- Tambah, ubah, dan arsipkan kebiasaan. Kebiasaan arsip bisa dipulihkan atau dihapus permanen dari Pengaturan.
+- Statistik untuk minggu, bulan, tahun, dan 12 bulan: skor, streak, total, grafik garis, heatmap, batang bulanan, dan pencapaian.
+- Bagikan streak sebagai gambar 1080 x 1350 dari foto kamera atau galeri, atau warna kebiasaan. Tombol Bagikan (Web Share) dan Unduh PNG ada di bawah gambar hasil.
+- Ekspor dan impor JSON, termasuk impor dari Loop Habit Tracker (`migrasi/`).
+- Pengingat dalam aplikasi dan ekspor jadwal ke kalender (.ics).
+- Mode gelap otomatis. Seluruh aplikasi, termasuk font, bekerja offline setelah kunjungan pertama.
+
+### Batasan platform
+
+Lihat `PRD.md` bagian 11.
+
+- **Pengingat hanya muncul saat aplikasi dibuka.** Alarm sistem, notifikasi saat aplikasi tertutup (butuh Web Push dan server), dan integrasi langsung Google Calendar tidak ada di v1. Gunakan ekspor kalender (.ics) untuk pengingat di luar aplikasi.
+- **Safari iOS dapat menghapus data situs** yang tidak dibuka dalam beberapa minggu. Pasang aplikasi ke layar utama (aplikasi meminta penyimpanan persisten), dan ekspor cadangan secara berkala dari Pengaturan.
+- **Web Share dengan berkas** tersedia di Chrome Android dan tidak selalu di iOS. Bila tidak ada, tombol Bagikan disembunyikan dan gambar bisa diunduh.
+- Notifikasi terjadwal hanya muncul di browser yang mendukungnya. Di browser lain tombolnya disembunyikan.
+- Tidak ada widget layar utama dan tidak ada Health Connect.
+
+### Perubahan dari prototipe dan dokumen desain
+
+- Total catatan selesai memakai jumlah hari yang memenuhi target (`PRD.md` 8.6), bukan jumlah entri. Angkanya bisa lebih kecil dari screenshot prototipe (mis. 16, bukan 18, pada data acuan).
+- Warna sel heatmap dan legenda "Selesai" mengikuti warna kebiasaan, bukan selalu hijau.
+- Warna `--warn` mode terang digelapkan dari `#B8692A` ke `#A35B1C` agar teks galat mencapai kontras 4.5:1.
+- Baris yang tidak dijadwalkan meredupkan bilah warna dan memakai teks `--muted`, tidak lagi meredupkan seluruh baris, agar kontras terjaga.
+- Teks aktif di tab bar dan strip tanggal memakai `--ink` (kontras).
+- Nama aksesibel area nama kebiasaan dan tombol tanggal disesuaikan dengan teks yang terlihat.
+- Pengaturan mendapat tombol Unduh berkas dan Pilih berkas, kartu Kalender, dan catatan cadangan.
+- Font judul memakai Manrope sesuai `design/DESIGN-SYSTEM.md`. Screenshot prototipe tampaknya dibuat dengan Inter sebagai pengganti, sehingga judul di screenshot sedikit lebih lebar.
+
+### Kualitas
+
+- 87 unit test (cakupan `src/domain/` 99.6% baris), lolos di `TZ=Asia/Makassar` dan `TZ=UTC`.
+- 101 skenario e2e Playwright di lebar 360, 390, dan 430 px, termasuk offline, axe-core (terang dan gelap), regresi visual, dan waktu tampil.
+- Lighthouse mobile: Performance 100, Accessibility 100, Best Practices 100, SEO 100.
+- Daftar kebiasaan tampil dalam sekitar 170 ms pada kunjungan berulang dengan CPU diperlambat 4x. Kunjungan pertama sekitar 400 ms karena database dibuat.
+
+### Belum diuji
+
+- Pemasangan dan mode pesawat di perangkat Android sungguhan, kamera, lembar bagikan sistem, dan TalkBack.
+- Impor `.ics` ke Google Calendar dan aplikasi Kalender Android.
+- Uji 5 pengguna (protokol di `tests/USER-TEST.md`).
