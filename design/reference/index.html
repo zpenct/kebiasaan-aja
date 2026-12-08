@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kebiasaan Harian</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap">
+<style>
+/* Layout: single column at phone width, cards for habits, fixed bottom tabs. */
+:root{
+  --bg:#F4F6F3; --surface:#FFFFFF; --ink:#16201B; --muted:#65716B; --line:#E0E6E1;
+  --accent:#2F7D5B; --accent-soft:#DCEFE5; --on-accent:#FFFFFF; --warn:#B8692A;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1412; --surface:#171F1B; --ink:#E8EFEA; --muted:#8C9A92; --line:#26312C;
+    --accent:#6FC29A; --accent-soft:#1E3A2E; --on-accent:#0F1412; --warn:#E3A36A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1412; --surface:#171F1B; --ink:#E8EFEA; --muted:#8C9A92; --line:#26312C;
+  --accent:#6FC29A; --accent-soft:#1E3A2E; --on-accent:#0F1412; --warn:#E3A36A;
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:Manrope, Inter, system-ui, sans-serif; margin:0; text-wrap:balance}
+button,input,select{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+[hidden]{display:none!important}
+.app{max-width:440px; margin:0 auto; padding:8px 0 120px; min-height:100vh}
+.muted{color:var(--muted)}
+.eyebrow{margin:0; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.top{padding:12px 4px 16px}
+.top h1{font-size:26px; font-weight:700; letter-spacing:-.01em}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px}
+.stack{display:flex; flex-direction:column; gap:10px}
+
+/* Week strip */
+.week{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin-bottom:14px}
+.day{
+  display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 0;
+  background:transparent; border:1px solid transparent; border-radius:12px; color:var(--muted); font-size:12px;
+}
+.day strong{font-size:16px; color:var(--ink); font-weight:600}
+.day[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent)}
+
+/* Summary */
+.summary{display:flex; flex-direction:column; gap:12px; margin-bottom:14px}
+.summary .big{font-family:Manrope, sans-serif; font-size:28px; font-weight:700; margin:0; font-variant-numeric:tabular-nums}
+.bar{height:8px; border-radius:99px; background:var(--line); overflow:hidden}
+.bar span{display:block; height:100%; width:var(--p,0%); background:var(--accent); border-radius:99px; transition:width .3s}
+
+/* Habit rows */
+.list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+.row{
+  display:flex; align-items:center; gap:12px; padding:12px 14px;
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+}
+.row .tick{width:4px; align-self:stretch; border-radius:4px; background:var(--c)}
+.row .info{flex:1; min-width:0}
+.row .name{font-weight:600; overflow-wrap:anywhere}
+.row .meta{font-size:12px; color:var(--muted)}
+.row.off{opacity:.55}
+.check{
+  width:44px; height:44px; flex:none; border-radius:50%;
+  border:2px solid var(--line); background:transparent; color:var(--muted);
+  display:grid; place-items:center;
+}
+.check[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.check:disabled{cursor:default}
+.numctl{display:flex; align-items:center; gap:6px; flex:none}
+.numctl input{
+  width:64px; height:44px; text-align:center; border-radius:12px; border:1px solid var(--line);
+  background:var(--bg); color:var(--ink); font-size:16px; font-variant-numeric:tabular-nums; padding:0 4px;
+}
+.step{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:transparent;
+  color:var(--ink); font-size:18px; line-height:1; display:grid; place-items:center;
+}
+.check svg{width:20px; height:20px}
+
+/* Buttons and fields */
+.btn{
+  width:100%; padding:14px 16px; border-radius:14px; border:1px solid var(--accent);
+  background:var(--accent); color:var(--on-accent); font-weight:600;
+}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn.danger{background:transparent; border-color:var(--warn); color:var(--warn)}
+.field{display:flex; flex-direction:column; gap:6px; margin-bottom:16px}
+.field label, .label{font-size:12px; font-weight:600; color:var(--muted); letter-spacing:.02em}
+.field input[type="text"], .field input[type="time"], .field textarea{
+  padding:12px 14px; border-radius:12px; border:1px solid var(--line);
+  background:var(--bg); color:var(--ink); width:100%;
+}
+.field textarea{min-height:110px; resize:vertical; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px}
+.err{color:var(--warn); font-size:12px; min-height:1em; margin:0}
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{
+  padding:8px 12px; border-radius:99px; border:1px solid var(--line); background:transparent;
+  color:var(--muted); font-size:13px;
+}
+.chip[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent); color:var(--ink)}
+.swatch{
+  width:36px; height:36px; border-radius:50%; background:var(--c);
+  border:3px solid transparent; outline:1px solid var(--line); outline-offset:2px;
+}
+.swatch[aria-pressed="true"]{border-color:var(--surface); outline:2px solid var(--ink)}
+
+/* Stats */
+.hcard{margin-bottom:12px}
+.hhead{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+.hhead i{width:10px; height:10px; border-radius:50%; background:var(--c)}
+.kpis{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:14px}
+.kpi{background:var(--bg); border-radius:12px; padding:10px}
+.kpi b{display:block; font-family:Manrope, sans-serif; font-size:20px; font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px; color:var(--muted)}
+.heat{display:grid; grid-template-columns:repeat(14,minmax(0,1fr)); gap:4px}
+.heat span{aspect-ratio:1; border-radius:4px; background:var(--line)}
+.heat span.on{background:var(--accent)}
+.heat span.skip{background:transparent; outline:1px dashed var(--line); outline-offset:-1px}
+.heat span.today{box-shadow:0 0 0 2px var(--surface), 0 0 0 3px var(--ink)}
+.heat.week{grid-template-columns:repeat(7,minmax(0,1fr))}
+.summary-card{display:flex; flex-direction:column; gap:12px; border-color:var(--accent)}
+.bigline{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+.bigline b{font-family:Manrope, sans-serif; font-size:34px; font-variant-numeric:tabular-nums; line-height:1}
+.bigline span{color:var(--muted); font-size:13px}
+.motto{margin:0; font-size:14px}
+.small{font-size:12px; margin:0}
+.facts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+.facts div{background:var(--bg); border-radius:12px; padding:10px}
+.facts b{display:block; font-family:Manrope, sans-serif; font-size:20px; font-variant-numeric:tabular-nums}
+.facts span{font-size:11px; color:var(--muted)}
+.milestones{display:flex; flex-wrap:wrap; gap:6px}
+.badge{font-size:12px; padding:4px 10px; border-radius:99px; border:1px dashed var(--line); color:var(--muted)}
+.badge.on{background:var(--accent-soft); border:1px solid var(--accent); color:var(--ink)}
+.months{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px; align-items:end; height:120px}
+.mbar{display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; min-width:0}
+.mtrack{flex:1; width:100%; background:var(--bg); border-radius:6px; display:flex; align-items:flex-end; overflow:hidden}
+.mtrack span{display:block; width:100%; height:var(--h,0%); background:var(--c, var(--accent)); border-radius:6px 6px 0 0; min-height:0}
+.mbar small{font-size:10px; color:var(--muted)}
+.months + .legend{margin-top:6px}
+.legend{display:flex; gap:6px; align-items:center; font-size:11px; color:var(--muted); margin-top:8px}
+.legend span{width:10px; height:10px; border-radius:3px; background:var(--line); display:inline-block}
+.legend span.on{background:var(--accent)}
+.legend span.skip{background:transparent; outline:1px dashed var(--line); outline-offset:-1px}
+
+/* Settings */
+.note{font-size:13px; color:var(--muted); margin:0 0 12px}
+.row-actions{display:flex; gap:8px}
+.row-actions .btn{width:auto; flex:1}
+
+/* Bottom tabs */
+.tabs{
+  position:fixed; left:50%; transform:translateX(-50%); bottom:0;
+  width:min(440px,100%); display:grid; grid-template-columns:repeat(4,1fr); gap:4px;
+  padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));
+  background:var(--surface); border-top:1px solid var(--line);
+}
+.tabs button{
+  background:transparent; border:0; color:var(--muted); font-size:12px; padding:8px 0; border-radius:12px;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.tabs button svg{width:22px; height:22px}
+.tabs button[aria-current="page"]{color:var(--accent); background:var(--accent-soft)}
+
+.hhead h2{flex:1; min-width:0}
+.ghost-sm{padding:6px 12px; border-radius:99px; border:1px solid var(--accent); background:transparent; color:var(--accent); font-size:13px; font-weight:600}
+.sheet{
+  position:fixed; inset:0; background:var(--bg); z-index:50; overflow-y:auto;
+  padding-block:8px 32px;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+.sheet-inner{max-width:440px; margin:0 auto}
+.sheet-head{display:flex; align-items:center; justify-content:space-between; padding:8px 0 16px}
+.sheet-head h2{font-size:18px}
+.link{background:none; border:0; color:var(--accent); font-weight:600; padding:8px 0}
+#shareCanvas, #shareResult{width:100%; height:auto; border-radius:16px; display:block; border:1px solid var(--line)}
+.sheet .chips{margin:0}
+
+.lc-wrap{margin:4px 0 14px}
+.lc-wrap svg{width:100%; height:auto; display:block}
+.lc-grid{stroke:var(--line); stroke-width:2}
+.lc-txt{fill:var(--muted); font-size:22px; font-family:Inter, system-ui, sans-serif}
+.lc-cap{font-size:12px; color:var(--muted); margin:6px 0 0}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <p class="eyebrow" id="dateLabel"></p>
+    <h1 id="screenTitle">Hari ini</h1>
+  </header>
+
+  <!-- Today -->
+  <section id="v-today" class="stack">
+    <div class="week" id="week" role="group" aria-label="Pilih tanggal"></div>
+    <div class="card summary">
+      <div>
+        <p class="big" id="sumCount">0/0</p>
+        <p class="muted" id="sumText" style="margin:0"></p>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Progres hari ini"><span id="sumBar"></span></div>
+    </div>
+    <ul class="list" id="todayList"></ul>
+  </section>
+
+  <!-- Stats -->
+  <section id="v-stats" class="stack" hidden>
+    <div class="chips" id="periodTabs" role="group" aria-label="Rentang statistik"></div>
+    <div id="statsList"></div>
+  </section>
+
+  <!-- Add -->
+  <section id="v-add" hidden>
+    <form id="addForm" class="card" novalidate>
+      <div class="field">
+        <label for="fName">Nama kebiasaan</label>
+        <input type="text" id="fName" maxlength="60" placeholder="Misalnya: Membaca 10 halaman" autocomplete="off">
+        <p class="err" id="fErr"></p>
+      </div>
+      <div class="field">
+        <span class="label">Warna</span>
+        <div class="chips" id="fColors"></div>
+      </div>
+      <div class="field">
+        <span class="label">Ikon</span>
+        <div class="chips" id="fIcons" role="group" aria-label="Ikon kebiasaan"></div>
+      </div>
+      <div class="field">
+        <span class="label">Jenis kebiasaan</span>
+        <div class="chips" id="fType" role="group" aria-label="Jenis kebiasaan"></div>
+      </div>
+      <div id="numFields" hidden>
+        <div class="field">
+          <label for="fUnit">Satuan</label>
+          <input type="text" id="fUnit" maxlength="16" placeholder="Misalnya: halaman, km, gelas" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="fTarget">Target per hari</label>
+          <input type="number" id="fTarget" min="0" step="any" inputmode="decimal" placeholder="Misalnya: 15">
+        </div>
+        <div class="field">
+          <span class="label">Aturan target</span>
+          <div class="chips" id="fTargetType" role="group" aria-label="Aturan target"></div>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">Diulang pada</span>
+        <div class="chips" id="fDays"></div>
+      </div>
+      <div class="field">
+        <label for="fTime">Pengingat</label>
+        <input type="time" id="fTime" value="07:00">
+      </div>
+      <button class="btn" type="submit">Simpan kebiasaan</button>
+    </form>
+  </section>
+
+  <!-- Settings -->
+  <section id="v-settings" class="stack" hidden>
+    <div class="card">
+      <h2 style="font-size:16px; margin-bottom:6px">Data di perangkat ini</h2>
+      <p class="note" id="storeInfo"></p>
+      <p class="note" style="margin:0">Tidak ada akun dan tidak ada server. Data hanya tersimpan di perangkat ini.</p>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px; margin-bottom:6px">Ekspor</h2>
+      <p class="note">Salin cadangan dalam format JSON, lalu simpan di tempat yang aman. Di aplikasi asli, tombol ini menyimpan berkas.</p>
+      <div class="field">
+        <textarea id="exportBox" readonly aria-label="Data ekspor"></textarea>
+      </div>
+      <button class="btn ghost" id="copyBtn" type="button">Salin data</button>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px; margin-bottom:6px">Impor</h2>
+      <p class="note">Tempel isi cadangan JSON. Data sekarang akan diganti.</p>
+      <div class="field">
+        <textarea id="importBox" aria-label="Data impor" placeholder="Tempel JSON di sini"></textarea>
+        <p class="err" id="importErr"></p>
+      </div>
+      <button class="btn ghost" id="importBtn" type="button">Impor data</button>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px; margin-bottom:6px">Hapus semua</h2>
+      <p class="note">Semua kebiasaan dan riwayatnya akan hilang. Ekspor dulu bila perlu.</p>
+      <button class="btn danger" id="resetBtn" type="button">Hapus semua data</button>
+    </div>
+  </section>
+</div>
+
+<!-- Lembar bagikan streak -->
+<div class="sheet" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
+  <div class="sheet-inner">
+    <header class="sheet-head">
+      <button class="link" id="shareClose" type="button">Tutup</button>
+      <h2 id="shareTitle">Bagikan streak</h2>
+      <span style="width:52px"></span>
+    </header>
+
+    <div id="stepSource" class="stack">
+      <p class="note">Pilih foto sebagai latar. Kartu streak akan ditumpuk di atasnya.</p>
+      <button class="btn" id="srcCam" type="button">Ambil foto dengan kamera</button>
+      <button class="btn ghost" id="srcGal" type="button">Pilih dari galeri</button>
+      <button class="btn ghost" id="srcNone" type="button">Tanpa foto, pakai warna kebiasaan</button>
+      <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="galIn" accept="image/*" hidden>
+    </div>
+
+    <div id="stepEdit" class="stack" hidden>
+      <canvas id="shareCanvas" width="1080" height="1350" aria-label="Pratinjau kartu streak"></canvas>
+      <span class="label">Kebiasaan</span>
+      <div class="chips" id="shareHabit" role="group" aria-label="Pilih kebiasaan"></div>
+      <span class="label">Gaya</span>
+      <div class="chips" id="shareStyle" role="group" aria-label="Gaya kartu"></div>
+      <button class="btn ghost" id="shareRetake" type="button">Ganti foto</button>
+      <button class="btn" id="shareDone" type="button">Selesai</button>
+    </div>
+
+    <div id="stepResult" class="stack" hidden>
+      <img id="shareResult" alt="Kartu streak siap dibagikan">
+      <p class="note">Tahan gambar untuk menyimpan, lalu bagikan dari galeri.</p>
+      <button class="btn ghost" id="shareBack" type="button">Ubah lagi</button>
+    </div>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Navigasi utama">
+  <button type="button" data-view="today" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+    Hari ini
+  </button>
+  <button type="button" data-view="stats">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+    Statistik
+  </button>
+  <button type="button" data-view="add">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    Tambah
+  </button>
+  <button type="button" data-view="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>
+    Pengaturan
+  </button>
+</nav>
+
+<script>
+(function(){
+  const KEY = 'kebiasaan.v1';
+  const DAYS = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const COLORS = ['#2F7D5B','#3F6FB5','#B8692A','#8A4FB0','#C0405A','#2E8C8C'];
+  const TITLES = {today:'Hari ini', stats:'Statistik', add:'Kebiasaan baru', settings:'Pengaturan'};
+  const pad = n => String(n).padStart(2,'0');
+  const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+  const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+  const today = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+
+  let state = load();
+  let sel = dkey(today());
+  let newDays = [0,1,2,3,4,5,6];
+  let newColor = COLORS[0];
+  let newIcon = 'check';
+  const ICON_LABEL = {check:'Umum', gym:'Latihan', book:'Belajar', code:'Coding', drop:'Air', run:'Lari'};
+  let newType = 'yes';
+  let newTargetType = 'min';
+
+  function load(){
+    try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch(e){}
+    // Contoh data untuk melihat tampilan. Akan hilang jika semua data dihapus.
+    const t = today();
+    const mk = offs => Object.fromEntries(offs.map(o => [dkey(addDays(t,-o)), true]));
+    const mkn = pairs => Object.fromEntries(pairs.map(([o,v]) => [dkey(addDays(t,-o)), v]));
+    return { habits: [
+      {id:'h1', name:'Belajar 30 menit', icon:'book', color:COLORS[0], time:'07:00', days:[0,1,2,3,4,5,6], done: mk([1,2,3,4,5,7,8,9])},
+      {id:'h2', name:'Olahraga ringan', icon:'run', color:COLORS[2], time:'18:30', days:[1,3,5], done: mk([2,5,7,9,12])},
+      {id:'h3', name:'Minum air', icon:'drop', type:'num', unit:'gelas', target:8, targetType:'min', color:COLORS[1], time:'', days:[0,1,2,3,4,5,6], done: mkn([[1,6],[3,8],[4,5],[6,9],[7,8]])}
+    ]};
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+  function isDue(h, key){ return h.days.includes(parseKey(key).getDay()); }
+  // Ya/Tidak: tercatat = selesai. Terukur: nilai harus memenuhi target.
+  function isDone(h, k){
+    const v = h.done[k];
+    if (!v) return false;
+    if (h.type === 'num') return h.targetType === 'max' ? v <= h.target : v >= h.target;
+    return true;
+  }
+  function sumVal(h, keys){
+    const todayKey = dkey(today()); let s = 0;
+    keys.forEach(k => { if (k <= todayKey && typeof h.done[k] === 'number') s += h.done[k]; });
+    return Math.round(s * 10) / 10;
+  }
+  // Hari tidak dijadwalkan dilewati. Hari ini belum dicentang tidak memutus streak.
+  function streak(h){
+    let n = 0, d = today(), guard = 0;
+    while (guard++ < 3650){
+      const k = dkey(d);
+      if (isDue(h, k)){
+        if (isDone(h, k)) n++;
+        else if (k !== dkey(today())) break;
+      }
+      d = addDays(d, -1);
+    }
+    return n;
+  }
+  function stats(h){
+    const t = today(); let due = 0, hit = 0;
+    for (let i = 0; i < 30; i++){
+      const d = addDays(t,-i), k = dkey(d);
+      if (h.days.includes(d.getDay())){ due++; if (h.done[k]) hit++; }
+    }
+    return { cur: streak(h), rate: due ? Math.round(hit/due*100) : 0, total: Object.keys(h.done).length };
+  }
+
+  function renderHeader(){
+    document.getElementById('dateLabel').textContent =
+      today().toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long'});
+  }
+
+  function renderWeek(){
+    const t = today();
+    const wrap = document.getElementById('week');
+    let html = '';
+    for (let i = 6; i >= 0; i--){
+      const d = addDays(t,-i), k = dkey(d);
+      html += `<button class="day" type="button" data-key="${k}" aria-pressed="${k===sel}" aria-label="${d.toLocaleDateString('id-ID',{weekday:'long', day:'numeric', month:'long'})}">
+        <span>${DAYS[d.getDay()]}</span><strong>${d.getDate()}</strong></button>`;
+    }
+    wrap.innerHTML = html;
+  }
+
+  function renderToday(){
+    renderWeek();
+    const list = document.getElementById('todayList');
+    const due = state.habits.filter(h => isDue(h, sel));
+    const doneCount = due.filter(h => isDone(h, sel)).length;
+    const total = due.length;
+    const isToday = sel === dkey(today());
+
+    document.getElementById('sumCount').textContent = doneCount + '/' + total;
+    document.getElementById('sumText').textContent =
+      total === 0 ? 'Tidak ada kebiasaan terjadwal hari ini.'
+      : doneCount === total ? 'Semua kebiasaan selesai.'
+      : 'Tinggal ' + (total - doneCount) + ' lagi.';
+    const bar = document.getElementById('sumBar');
+    bar.style.setProperty('--p', total ? Math.round(doneCount/total*100) + '%' : '0%');
+
+    if (!state.habits.length){
+      list.innerHTML = '<li class="card muted" style="text-align:center">Belum ada kebiasaan. Ketuk Tambah untuk membuat yang pertama.</li>';
+      return;
+    }
+    list.innerHTML = state.habits.map(h => {
+      const scheduled = isDue(h, sel);
+      const v = h.done[sel];
+      const isNum = h.type === 'num';
+      const checked = isDone(h, sel);
+      const targetTxt = isNum ? (h.targetType === 'max' ? 'Maks ' : 'Min ') + h.target + ' ' + (h.unit || '') + ' per hari' : null;
+      const meta = [
+        scheduled ? (h.time ? 'Pengingat ' + h.time : 'Tanpa pengingat') : 'Tidak dijadwalkan',
+        targetTxt,
+        'Streak ' + streak(h) + ' hari'
+      ].filter(Boolean).join(' · ');
+      const control = !scheduled ? '' : isNum
+        ? `<div class="numctl">
+             <button class="step" type="button" data-step="-1" data-id="${h.id}" aria-label="Kurangi">−</button>
+             <input type="number" inputmode="decimal" min="0" step="any" data-val="${h.id}"
+               value="${v || ''}" placeholder="0" aria-label="Nilai ${esc(h.name)} hari ini">
+             <button class="step" type="button" data-step="1" data-id="${h.id}" aria-label="Tambah">+</button>
+           </div>`
+        : `<button class="check" type="button" data-check="${h.id}" aria-pressed="${checked}"
+             aria-label="${checked ? 'Batalkan' : 'Tandai selesai'}: ${esc(h.name)}">${checked ? CHECK : ''}</button>`;
+      return `<li class="row ${scheduled ? '' : 'off'}" style="--c:${h.color}">
+        <span class="tick" aria-hidden="true"></span>
+        <div class="info">
+          <div class="name">${esc(h.name)}</div>
+          <div class="meta">${meta}</div>
+        </div>
+        ${control}
+      </li>`;
+    }).join('');
+  }
+
+  // Rentang periode untuk statistik
+  function periodKeys(p){
+    const t = today(); const keys = [];
+    if (p === 'minggu'){ for (let i = 6; i >= 0; i--) keys.push(dkey(addDays(t,-i))); }
+    else if (p === 'bulan'){
+      keys.push(...monthKeys(t));
+    }
+    else if (p === 'tahun'){
+      const y = t.getFullYear();
+      for (let m = 0; m < 12; m++){
+        const first = new Date(y,m,1);
+        if (first > t) break;
+        keys.push(...monthKeys(first));
+      }
+    }
+    else { // semua: 12 bulan terakhir
+      for (let i = 11; i >= 0; i--) keys.push(...monthKeys(new Date(t.getFullYear(), t.getMonth()-i, 1)));
+    }
+    return keys;
+  }
+  function monthKeys(first){
+    const out = []; const n = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+    for (let d = 1; d <= n; d++) out.push(dkey(new Date(first.getFullYear(), first.getMonth(), d)));
+    return out;
+  }
+  // Hitung hari yang dijadwalkan dan yang selesai di periode, hanya sampai hari ini
+  function periodStat(h, keys){
+    const todayKey = dkey(today()); let due = 0, hit = 0;
+    keys.forEach(k => {
+      if (k > todayKey) return;
+      if (isDue(h, k)){ due++; if (isDone(h, k)) hit++; }
+    });
+    return { due, hit, rate: due ? Math.round(hit/due*100) : 0 };
+  }
+  function firstDoneKey(){
+    let min = null;
+    state.habits.forEach(h => Object.keys(h.done).forEach(k => { if (!min || k < min) min = k; }));
+    return min;
+  }
+  function totalDone(){ return state.habits.reduce((n,h) => n + Object.keys(h.done).length, 0); }
+  function motivation(rate, hasData){
+    if (!hasData) return 'Belum ada catatan di periode ini. Mulai dari satu kebiasaan kecil hari ini.';
+    if (rate >= 80) return 'Luar biasa. Konsistensimu sudah terlihat jelas di periode ini.';
+    if (rate >= 50) return 'Sudah lebih dari separuh jalan. Pertahankan ritmenya.';
+    if (rate > 0) return 'Awal yang bagus. Setiap centang tetap berarti.';
+    return 'Belum ada yang tercentang. Satu centang hari ini sudah cukup untuk mulai.';
+  }
+  const MILESTONES = [
+    {n:10, label:'10 catatan'}, {n:50, label:'50 catatan'}, {n:100, label:'100 catatan'},
+    {n:365, label:'365 catatan'}, {n:1000, label:'1.000 catatan'}
+  ];
+  const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  let period = 'bulan';
+
+  // Grafik garis: progres kumulatif pada hari-hari yang dijadwalkan dalam periode
+  function lineChart(h, keys){
+    const todayKey = dkey(today());
+    const pts = []; let cnt = 0, sum = 0;
+    keys.forEach(k => {
+      if (k > todayKey || !isDue(h, k)) return;
+      cnt++;
+      if (h.type === 'num') sum += Number(h.done[k]) || 0;
+      else if (isDone(h, k)) sum++;
+      pts.push({ k, v: h.type === 'num' ? sum / cnt : sum / cnt * 100 });
+    });
+    if (pts.length < 2) return '<p class="muted small">Belum cukup data untuk grafik periode ini.</p>';
+
+    const VW = 960, VH = 260, pl = 64, pr = 16, pt = 16, pb = 44;
+    const isNum = h.type === 'num';
+    const max = isNum ? Math.max(h.target * 1.2, ...pts.map(p => p.v)) : 100;
+    const x = i => pl + (i / (pts.length - 1)) * (VW - pl - pr);
+    const y = v => pt + (1 - v / max) * (VH - pt - pb);
+    const lab = v => isNum ? (Math.round(v * 10) / 10) : Math.round(v) + '%';
+    const fmtS = k => parseKey(k).toLocaleDateString('id-ID', {day:'numeric', month:'short'});
+
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+    const area = line + ' L' + x(pts.length - 1).toFixed(1) + ' ' + y(0) + ' L' + x(0).toFixed(1) + ' ' + y(0) + ' Z';
+    const ticks = [0, max / 2, max].map(v =>
+      `<line class="lc-grid" x1="${pl}" x2="${VW - pr}" y1="${y(v)}" y2="${y(v)}"/>` +
+      `<text class="lc-txt" x="${pl - 10}" y="${y(v) + 8}" text-anchor="end">${lab(v)}</text>`).join('');
+    const target = isNum
+      ? `<line x1="${pl}" x2="${VW - pr}" y1="${y(h.target)}" y2="${y(h.target)}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="10 8"/>` +
+        `<text class="lc-txt" x="${VW - pr}" y="${y(h.target) - 8}" text-anchor="end">Target ${h.target}</text>`
+      : '';
+    const last = pts[pts.length - 1];
+
+    const svg = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Grafik progres ${esc(h.name)}">
+      ${ticks}${target}
+      <path d="${area}" fill="${h.color}" opacity="0.12"/>
+      <path d="${line}" fill="none" stroke="${h.color}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${x(pts.length - 1)}" cy="${y(last.v)}" r="9" fill="${h.color}"/>
+      <text class="lc-txt" x="${pl}" y="${VH - 8}">${fmtS(pts[0].k)}</text>
+      <text class="lc-txt" x="${VW - pr}" y="${VH - 8}" text-anchor="end">${fmtS(last.k)}</text>
+    </svg>`;
+    const cap = isNum ? 'Rata-rata nilai per hari dibanding target' : 'Persentase hari selesai, dihitung kumulatif';
+    return `<div class="lc-wrap">${svg}<p class="lc-cap">${cap}</p></div>`;
+  }
+
+  function renderStats(){
+    const box = document.getElementById('statsList');
+    const tabs = document.getElementById('periodTabs');
+    tabs.innerHTML = [['minggu','Minggu'],['bulan','Bulan'],['tahun','Tahun'],['semua','12 bulan']]
+      .map(([k,l]) => `<button type="button" class="chip" data-period="${k}" aria-pressed="${k===period}">${l}</button>`).join('');
+
+    if (!state.habits.length){ box.innerHTML = '<p class="muted">Belum ada data untuk ditampilkan.</p>'; return; }
+    const keys = periodKeys(period);
+    const todayKey = dkey(today());
+
+    // Ringkasan keseluruhan periode
+    let due = 0, hit = 0;
+    state.habits.forEach(h => { const s = periodStat(h, keys); due += s.due; hit += s.hit; });
+    const rate = due ? Math.round(hit/due*100) : 0;
+    const bestStreak = Math.max(0, ...state.habits.map(streak));
+    const total = totalDone();
+    const first = firstDoneKey();
+    const since = first ? parseKey(first).toLocaleDateString('id-ID',{day:'numeric', month:'long', year:'numeric'}) : null;
+    const reached = MILESTONES.filter(m => total >= m.n);
+    const next = MILESTONES.find(m => total < m.n);
+
+    const summary = `<section class="card summary-card" aria-label="Ringkasan">
+      <p class="eyebrow">Ringkasan ${period === 'minggu' ? 'minggu ini' : period === 'bulan' ? 'bulan ini' : period === 'tahun' ? 'tahun ini' : '12 bulan terakhir'}</p>
+      <div class="bigline"><b>${hit}</b><span>dari ${due} kesempatan selesai · ${rate}%</span></div>
+      <div class="bar" role="progressbar" aria-valuenow="${rate}" aria-valuemin="0" aria-valuemax="100" aria-label="Skor periode"><span style="--p:${rate}%"></span></div>
+      <p class="motto">${motivation(rate, hit > 0)}</p>
+      <div class="facts">
+        <div><b>${bestStreak}</b><span>Streak terpanjang saat ini (hari)</span></div>
+        <div><b>${total}</b><span>Total catatan selesai</span></div>
+      </div>
+      ${since ? `<p class="muted small">Perjalananmu dimulai ${since}.</p>` : ''}
+      <div class="milestones" aria-label="Pencapaian">
+        ${reached.map(m => `<span class="badge on">${m.label}</span>`).join('')}
+        ${next ? `<span class="badge">Berikutnya: ${next.label}</span>` : ''}
+      </div>
+    </section>`;
+
+    const perHabit = state.habits.map(h => {
+      const s = periodStat(h, keys);
+      const cur = streak(h);
+      const tot = Object.keys(h.done).length;
+      let chart = '';
+      if (period === 'minggu' || period === 'bulan'){
+        chart = `<div class="heat ${period==='minggu'?'week':''}" role="img" aria-label="Riwayat periode">${keys.map(k =>
+          `<span class="${isDone(h,k) ? 'on' : ''} ${isDue(h,k) ? '' : 'skip'} ${k===todayKey?'today':''}" title="${k}"></span>`).join('')}</div>`;
+      } else {
+        // batang per bulan
+        const months = period === 'tahun'
+          ? Array.from({length: today().getMonth()+1}, (_,m) => m)
+          : Array.from({length: 12}, (_,i) => { const d = new Date(today().getFullYear(), today().getMonth()-11+i, 1); return d; });
+        const bars = (period === 'tahun' ? months : months).map(x => {
+          const first = period === 'tahun' ? new Date(today().getFullYear(), x, 1) : x;
+          const mk = monthKeys(first); const ps = periodStat(h, mk);
+          const label = MONTHS[first.getMonth()];
+          return `<div class="mbar" title="${label}: ${ps.hit} dari ${ps.due}">
+            <div class="mtrack"><span style="--h:${ps.rate}%"></span></div><small>${label}</small></div>`;
+        }).join('');
+        chart = `<div class="months" role="img" aria-label="Skor per bulan">${bars}</div>`;
+      }
+      return `<article class="card hcard" style="--c:${h.color}">
+        <div class="hhead"><i aria-hidden="true"></i><h2 style="font-size:17px">${esc(h.name)}</h2><button class="ghost-sm" type="button" data-share="${h.id}">Bagikan streak</button></div>
+        <div class="kpis">
+          <div class="kpi"><b>${s.rate}%</b><span>Skor periode</span></div>
+          <div class="kpi"><b>${cur}</b><span>Streak (hari)</span></div>
+          ${h.type === 'num'
+            ? `<div class="kpi"><b>${sumVal(h, keys)}</b><span>Total ${esc(h.unit || '')}</span></div>`
+            : `<div class="kpi"><b>${tot}</b><span>Total</span></div>`}
+        </div>
+        ${lineChart(h, keys)}
+        ${chart}
+        <div class="legend"><span></span> Belum <span class="on"></span> Selesai <span class="skip"></span> Libur</div>
+      </article>`;
+    }).join('');
+
+    box.innerHTML = summary + perHabit;
+  }
+
+  function renderAddChips(){
+    document.getElementById('fColors').innerHTML = COLORS.map(c =>
+      `<button type="button" class="swatch" data-color="${c}" style="--c:${c}" aria-pressed="${c===newColor}" aria-label="Warna ${c}"></button>`).join('');
+    document.getElementById('fIcons').innerHTML = Object.keys(ICON_LABEL).map(k =>
+      `<button type="button" class="chip" data-icon="${k}" aria-pressed="${newIcon===k}">${ICON_LABEL[k]}</button>`).join('');
+    document.getElementById('fDays').innerHTML = DAYS.map((d,i) =>
+      `<button type="button" class="chip" data-day="${i}" aria-pressed="${newDays.includes(i)}">${d}</button>`).join('');
+    document.getElementById('fType').innerHTML = [['yes','Ya / Tidak'],['num','Terukur']].map(([k,l]) =>
+      `<button type="button" class="chip" data-type="${k}" aria-pressed="${newType===k}">${l}</button>`).join('');
+    document.getElementById('fTargetType').innerHTML = [['min','Minimal'],['max','Maksimal']].map(([k,l]) =>
+      `<button type="button" class="chip" data-ttype="${k}" aria-pressed="${newTargetType===k}">${l}</button>`).join('');
+    document.getElementById('numFields').hidden = newType !== 'num';
+  }
+
+  function renderSettings(){
+    const entries = state.habits.reduce((n,h) => n + Object.keys(h.done).length, 0);
+    document.getElementById('storeInfo').textContent =
+      state.habits.length + ' kebiasaan · ' + entries + ' catatan selesai';
+    document.getElementById('exportBox').value = JSON.stringify(state, null, 2);
+  }
+
+  function show(view){
+    ['today','stats','add','settings'].forEach(v => {
+      document.getElementById('v-'+v).hidden = v !== view;
+    });
+    document.querySelectorAll('.tabs button').forEach(b => {
+      if (b.dataset.view === view) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+    });
+    document.getElementById('screenTitle').textContent = TITLES[view];
+    if (view === 'today') renderToday();
+    if (view === 'stats') renderStats();
+    if (view === 'settings') renderSettings();
+    if (view === 'add') renderAddChips();
+    window.scrollTo(0,0);
+  }
+
+  // Events
+  document.querySelector('.tabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-view]'); if (b) show(b.dataset.view);
+  });
+  document.getElementById('week').addEventListener('click', e => {
+    const b = e.target.closest('button[data-key]'); if (!b) return;
+    sel = b.dataset.key; renderToday();
+  });
+  document.getElementById('periodTabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-period]'); if (!b) return;
+    period = b.dataset.period; renderStats();
+  });
+  function setVal(h, v){ if (v > 0) h.done[sel] = v; else delete h.done[sel]; save(); }
+  document.getElementById('todayList').addEventListener('click', e => {
+    const c = e.target.closest('button[data-check]');
+    if (c && !c.disabled){
+      const h = state.habits.find(x => x.id === c.dataset.check); if (!h) return;
+      if (h.done[sel]) delete h.done[sel]; else h.done[sel] = true;
+      save(); renderToday(); return;
+    }
+    const s = e.target.closest('button[data-step]'); if (!s) return;
+    const h = state.habits.find(x => x.id === s.dataset.id); if (!h) return;
+    setVal(h, Math.max(0, (Number(h.done[sel]) || 0) + Number(s.dataset.step)));
+    renderToday();
+  });
+  document.getElementById('todayList').addEventListener('change', e => {
+    const inp = e.target.closest('input[data-val]'); if (!inp) return;
+    const h = state.habits.find(x => x.id === inp.dataset.val); if (!h) return;
+    setVal(h, Math.max(0, Number(inp.value) || 0));
+    renderToday();
+  });
+  document.getElementById('fIcons').addEventListener('click', e => {
+    const b = e.target.closest('button[data-icon]'); if (!b) return;
+    newIcon = b.dataset.icon; renderAddChips();
+  });
+  document.getElementById('fColors').addEventListener('click', e => {
+    const b = e.target.closest('button[data-color]'); if (!b) return;
+    newColor = b.dataset.color; renderAddChips();
+  });
+  document.getElementById('fDays').addEventListener('click', e => {
+    const b = e.target.closest('button[data-day]'); if (!b) return;
+    const i = Number(b.dataset.day);
+    newDays = newDays.includes(i) ? newDays.filter(x => x !== i) : [...newDays, i].sort();
+    renderAddChips();
+  });
+  document.getElementById('fType').addEventListener('click', e => {
+    const b = e.target.closest('button[data-type]'); if (!b) return;
+    newType = b.dataset.type; renderAddChips();
+  });
+  document.getElementById('fTargetType').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ttype]'); if (!b) return;
+    newTargetType = b.dataset.ttype; renderAddChips();
+  });
+  document.getElementById('addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('fName').value.trim();
+    const err = document.getElementById('fErr');
+    if (!name){ err.textContent = 'Nama kebiasaan belum diisi.'; document.getElementById('fName').focus(); return; }
+    if (!newDays.length){ err.textContent = 'Pilih minimal satu hari.'; return; }
+    const habit = {
+      id: 'h' + Date.now(), name, icon: newIcon, type: newType, color: newColor,
+      time: document.getElementById('fTime').value, days: newDays.slice(), done: {}
+    };
+    if (newType === 'num'){
+      const target = Number(document.getElementById('fTarget').value);
+      if (!(target > 0)){ err.textContent = 'Isi target yang lebih dari 0.'; document.getElementById('fTarget').focus(); return; }
+      habit.target = target;
+      habit.unit = document.getElementById('fUnit').value.trim();
+      habit.targetType = newTargetType;
+    }
+    err.textContent = '';
+    state.habits.push(habit);
+    save();
+    document.getElementById('fName').value = '';
+    document.getElementById('fTarget').value = '';
+    document.getElementById('fUnit').value = '';
+    show('today');
+  });
+  document.getElementById('copyBtn').addEventListener('click', async e => {
+    const box = document.getElementById('exportBox');
+    try { await navigator.clipboard.writeText(box.value); e.currentTarget.textContent = 'Tersalin'; }
+    catch(err){ box.select(); e.currentTarget.textContent = 'Pilih lalu salin manual'; }
+  });
+  document.getElementById('importBtn').addEventListener('click', () => {
+    const txt = document.getElementById('importBox').value.trim();
+    const errEl = document.getElementById('importErr');
+    try {
+      const obj = JSON.parse(txt);
+      const ok = obj && Array.isArray(obj.habits) && obj.habits.every(h => h && h.id && h.name && Array.isArray(h.days) && h.done);
+      if (!ok) throw new Error('format');
+      state = obj; save(); errEl.textContent = '';
+      document.getElementById('importBox').value = '';
+      renderSettings(); renderToday();
+    } catch(e){ errEl.textContent = 'Data tidak valid. Pastikan isinya hasil ekspor dari aplikasi ini.'; }
+  });
+  document.getElementById('resetBtn').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if (!b.dataset.armed){
+      b.dataset.armed = '1'; b.textContent = 'Ketuk lagi untuk menghapus';
+      setTimeout(() => { delete b.dataset.armed; b.textContent = 'Hapus semua data'; }, 4000);
+      return;
+    }
+    state = { habits: [] }; save();
+    delete b.dataset.armed; b.textContent = 'Hapus semua data';
+    renderSettings(); renderToday();
+  });
+
+  // ---------- Bagikan streak ----------
+  const cv = document.getElementById('shareCanvas');
+  const ctx = cv.getContext('2d');
+  const W = 1080, H = 1350;
+  const ICON_PATH = {
+    check: 'M5 12l5 5 9-10',
+    gym: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12',
+    book: 'M4 4h7v16H4zM13 4h7v16h-7z',
+    code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
+    drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+    run: 'M13 4a2 2 0 1 0 .01 0M7 21l3-5 3 2 2-4 3 1M9 12l3-3 4 2'
+  };
+  const icons = {};
+  Object.entries(ICON_PATH).forEach(([k, d]) => {
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`);
+    icons[k] = img;
+  });
+  const S = { habit: null, style: 'gelap' };
+  let photo = null;
+  const sheet = document.getElementById('shareSheet');
+
+  function showStep(name){
+    ['Source','Edit','Result'].forEach(s => { document.getElementById('step' + s).hidden = s !== name; });
+  }
+  function openShare(id){
+    S.habit = id || (state.habits[0] && state.habits[0].id);
+    photo = null; showStep('Source'); sheet.hidden = false;
+    document.getElementById('shareClose').focus();
+  }
+  function closeShare(){ sheet.hidden = true; }
+  function roundRect(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function fit(text, maxW){
+    if (ctx.measureText(text).width <= maxW) return text;
+    let t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
+  // Streak terpanjang sepanjang sejarah kebiasaan
+  function bestStreakOf(h){
+    const keys = Object.keys(h.done).sort();
+    if (!keys.length) return 0;
+    let best = 0, run = 0, d = parseKey(keys[0]);
+    const end = today();
+    while (d <= end){
+      const k = dkey(d);
+      if (isDue(h, k)){
+        if (isDone(h, k)){ run++; if (run > best) best = run; } else run = 0;
+      }
+      d = addDays(d, 1);
+    }
+    return best;
+  }
+  function drawCard(){
+    const h = state.habits.find(x => x.id === S.habit) || state.habits[0];
+    if (!h) return;
+    const light = S.style === 'terang';
+    const ink = light ? '#16201B' : '#FFFFFF';
+    const soft = light ? 'rgba(22,32,27,0.65)' : 'rgba(255,255,255,0.66)';
+    const empty = light ? 'rgba(22,32,27,0.12)' : 'rgba(255,255,255,0.14)';
+    const accent = h.color;
+    const M = 90;
+    ctx.clearRect(0, 0, W, H);
+
+    // Latar: foto atau gradasi warna kebiasaan
+    if (photo){
+      const r = Math.max(W / photo.width, H / photo.height);
+      const w = photo.width * r, hh = photo.height * r;
+      ctx.drawImage(photo, (W - w) / 2, (H - hh) / 2, w, hh);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, accent); g.addColorStop(1, '#0E1311');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    // Scrim: makin gelap ke bawah, supaya teks selalu terbaca
+    const scrim = ctx.createLinearGradient(0, 0, 0, H);
+    if (light){
+      scrim.addColorStop(0, 'rgba(255,255,255,0.55)');
+      scrim.addColorStop(0.45, 'rgba(255,255,255,0.8)');
+      scrim.addColorStop(1, 'rgba(255,255,255,0.94)');
+    } else {
+      scrim.addColorStop(0, 'rgba(8,11,10,0.62)');
+      scrim.addColorStop(0.4, 'rgba(8,11,10,0.66)');
+      scrim.addColorStop(1, 'rgba(8,11,10,0.94)');
+    }
+    ctx.fillStyle = scrim; ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+    // Label kecil
+    ctx.fillStyle = accent; ctx.font = '600 34px Inter, system-ui, sans-serif';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '5px';
+    ctx.fillText(fit(h.name.toUpperCase(), W - 2 * M - 130), M, 170);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    // Ikon aktivitas di pojok kanan atas, menggantikan kata "KEBIASAAN"
+    ctx.fillStyle = accent; roundRect(W - M - 104, 84, 104, 104, 30); ctx.fill();
+    ctx.drawImage(icons[h.icon] || icons.check, W - M - 104 + 20, 84 + 20, 64, 64);
+
+    // Judul utama
+    const cur = streak(h);
+    ctx.fillStyle = ink; ctx.font = '700 92px Manrope, Inter, system-ui, sans-serif';
+    ctx.fillText(fit(cur > 0 ? 'Streak ' + cur + ' hari' : 'Mulai lagi hari ini', W - 2 * M), M, 300);
+    ctx.fillStyle = soft; ctx.font = '400 36px Inter, system-ui, sans-serif';
+    ctx.fillText(today().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}), M, 362);
+
+    // Heatmap 16 minggu terakhir (kolom = minggu, baris = Min..Sab)
+    const cols = 16, gx = (W - 2 * M) / cols, gy = 52, cell = 46, gridY = 430;
+    const colStart = addDays(today(), -today().getDay() - 7 * (cols - 1));
+    const todayTs = today().getTime();
+    for (let c = 0; c < cols; c++){
+      for (let r = 0; r < 7; r++){
+        const d = addDays(colStart, c * 7 + r);
+        if (d.getTime() > todayTs) continue;
+        const k = dkey(d);
+        ctx.fillStyle = isDone(h, k) ? accent : empty;
+        roundRect(M + c * gx, gridY + r * gy, cell, cell, 10); ctx.fill();
+      }
+    }
+    // Keterangan rentang tanggal dan legenda
+    const fmtS = d => d.toLocaleDateString('id-ID', {day:'numeric', month:'short'});
+    ctx.fillStyle = soft; ctx.font = '400 30px Inter, system-ui, sans-serif';
+    ctx.fillText(fmtS(colStart) + ' – ' + fmtS(today()), M, gridY + 7 * gy + 40);
+    ctx.textAlign = 'right';
+    ctx.fillText('Belum', W - M - 230, gridY + 7 * gy + 40);
+    ctx.fillStyle = empty; roundRect(W - M - 210, gridY + 7 * gy + 16, 28, 28, 7); ctx.fill();
+    ctx.fillStyle = accent; roundRect(W - M - 90, gridY + 7 * gy + 16, 28, 28, 7); ctx.fill();
+    ctx.fillStyle = soft; ctx.fillText('Selesai', W - M, gridY + 7 * gy + 40);
+    ctx.textAlign = 'left';
+
+    // Statistik 2x2
+    const st = stats(h), best = bestStreakOf(h);
+    const total = Object.keys(h.done).filter(k => isDone(h, k)).length;
+    const first = Object.keys(h.done).sort()[0];
+    const c1 = M, c2 = W / 2 + 20;
+    const stat = (x, y, label, value) => {
+      ctx.fillStyle = soft; ctx.font = '400 32px Inter, system-ui, sans-serif';
+      ctx.fillText(label, x, y);
+      ctx.fillStyle = ink; ctx.font = '700 96px Manrope, Inter, system-ui, sans-serif';
+      ctx.fillText(value, x, y + 92);
+    };
+    stat(c1, 920, 'Total selesai', String(total));
+    stat(c2, 920, 'Skor 30 hari', st.rate + '%');
+    stat(c1, 1060, 'Streak terpanjang', best + ' hari');
+    stat(c2, 1060, 'Mulai sejak', first ? fmtS(parseKey(first)) : '–');
+
+    // Footer, diberi ruang dari statistik
+    ctx.fillStyle = ink; ctx.font = '600 40px Manrope, Inter, system-ui, sans-serif';
+    ctx.fillText('Kebiasaan Harian', M, H - 90);
+    ctx.fillStyle = soft; ctx.font = '400 28px Inter, system-ui, sans-serif';
+    ctx.fillText((total) + ' CATATAN · ' + today().toLocaleDateString('id-ID', {day:'2-digit', month:'2-digit', year:'2-digit'}), M, H - 44);
+  }
+  function renderEditChips(){
+    document.getElementById('shareHabit').innerHTML = state.habits.map(h =>
+      `<button type="button" class="chip" data-sh="${h.id}" aria-pressed="${h.id === S.habit}">${esc(h.name)}</button>`).join('');
+    document.getElementById('shareStyle').innerHTML = [['gelap','Gelap'],['terang','Terang']].map(([k,l]) =>
+      `<button type="button" class="chip" data-sstyle="${k}" aria-pressed="${S.style === k}">${l}</button>`).join('');
+  }
+  function showEdit(){ showStep('Edit'); renderEditChips(); drawCard(); }
+
+  document.getElementById('statsList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-share]'); if (b) openShare(b.dataset.share);
+  });
+  document.getElementById('shareClose').addEventListener('click', closeShare);
+  document.getElementById('srcCam').addEventListener('click', () => document.getElementById('camIn').click());
+  document.getElementById('srcGal').addEventListener('click', () => document.getElementById('galIn').click());
+  document.getElementById('srcNone').addEventListener('click', () => { photo = null; showEdit(); });
+  ['camIn','galIn'].forEach(id => {
+    document.getElementById(id).addEventListener('change', e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      const img = new Image();
+      img.onload = () => { photo = img; showEdit(); };
+      img.src = URL.createObjectURL(f);
+    });
+  });
+  document.getElementById('shareHabit').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sh]'); if (!b) return;
+    S.habit = b.dataset.sh; renderEditChips(); drawCard();
+  });
+  document.getElementById('shareStyle').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sstyle]'); if (!b) return;
+    S.style = b.dataset.sstyle; renderEditChips(); drawCard();
+  });
+  document.getElementById('shareRetake').addEventListener('click', () => showStep('Source'));
+  document.getElementById('shareDone').addEventListener('click', () => {
+    document.getElementById('shareResult').src = cv.toDataURL('image/png');
+    showStep('Result');
+  });
+  document.getElementById('shareBack').addEventListener('click', () => showStep('Edit'));
+
+  renderHeader();
+  show('today');
+})();
+</script>
+</body>
+</html>
+
