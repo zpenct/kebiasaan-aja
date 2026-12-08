@@ -280,6 +280,24 @@ Lebar tombol utama 100%, padding 14px 16px. Tombol berdampingan memakai `.row-ac
 - Pemisah sebelum blok arsip: garis 1px `--line`, margin 24px 0.
 - Catatan di bawah label field (mis. jenis terkunci): 12px `--muted`, margin-top 6px.
 
+### 7.19 Wrapped (v1.1)
+
+Layar cerita selalu gelap dan tidak mengikuti tema aplikasi. Semua warna datang dari token `--wr-*` (di `tokens.css`). SVG dan canvas tidak membaca `var()`, jadi `src/ui/wrapped.ts` membaca token lewat `getComputedStyle` lalu memasukkan nilainya ke SVG. Tidak ada nilai warna yang ditulis di kode.
+
+| Token | Nilai | Peran |
+| --- | --- | --- |
+| `--wr-bg` | `#0B0F0D` | latar dasar |
+| `--wr-ink` | `#FFFFFF` | teks utama |
+| `--wr-soft` | `#B9C3BD` | teks sekunder dan eyebrow |
+| `--wr-faint` | `#2A3430` | trek, garis halus |
+| `--wr-c1` sampai `--wr-c6` | `#6FC29A`, `#7AA7F0`, `#F0A266`, `#C68BF0`, `#F06B88`, `#5FD0D0` | aksen per layar (hijau, biru, jingga, ungu, merah muda, tosca) |
+| `--wr-dur-slide` | `6s` | lama satu layar |
+| `--wr-dur-in` | `0.8s` | masuknya elemen |
+
+Latar tiap layar: warna dasar, dua lingkaran gradien radial besar (aksen layar dan aksen pendamping) yang melayang pelan. Tipe: angka dan judul Manrope 700, sisanya Inter 600. Ukuran dalam satuan SVG (1080 lebar), mis. angka besar 250 sampai 360, judul 110 sampai 170, teks isi 40 sampai 60.
+
+Gerak (kelas di `app.css`, semuanya mati pada `prefers-reduced-motion`): `wr-in` (naik dan muncul), `wr-pop` (membal dari nol), `wr-bar` (tumbuh dari bawah), `wr-ring` (cincin terisi), `wr-draw` (garis tergambar), `wr-pulse` (cincin berdenyut), `wr-spin` (putar), `wr-float` (titik melayang), `wr-blob` (latar). Penundaan lewat `--d`. Angka berhitung naik lewat JavaScript (1,5 detik, ease-out), nilai akhir sudah ada di teks.
+
 ## 8. Ikon
 
 Ikon kebiasaan: enam path SVG viewBox 24x24, stroke 2.2, round cap dan join, stroke `#FFFFFF` di atas kotak aksen. Sumber path: `ICON_PATH` di `reference/index.html`.

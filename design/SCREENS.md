@@ -196,6 +196,53 @@ Perilaku:
 - "Arsipkan kebiasaan": langsung diarsipkan tanpa konfirmasi, karena bisa dipulihkan. Sheet menutup dan kebiasaan hilang dari Hari ini.
 - Form ini tidak mengubah form Tambah (state keduanya terpisah).
 
+## Layar 7: Wrapped (v1.1, hanya Desember)
+
+Acuan: `screens/08-wrapped-ajakan.png` dan `screens/wrapped/01-pembuka.png` sampai `08-ringkasan.png`. Dibuat dari implementasi dengan gerak dimatikan (reduced motion), karena belum ada prototipe.
+
+Aturan hitung dan kepribadian ada di `PRD.md` 8.10. Warna dan gerak ada di `DESIGN-SYSTEM.md` 7.19.
+
+### Kartu ajakan di Hari ini (`.wr-cta`)
+
+Tampil di bawah banner pengingat, di atas strip hari. Hanya di Desember dan bila ada minimal 14 hari bercatatan di tahun itu. Latar gelap (token `--wr-*`) di mode terang maupun gelap, border `--wr-c1`.
+
+- Eyebrow: "WRAPPED 2026" (tahun berjalan).
+- Judul: "Lihat ceritamu tahun ini".
+- Tombol utama: "Buka Wrapped". Tombol tautan: "Nanti" (menyembunyikan kartu sampai besok).
+
+### Cerita (layar penuh)
+
+Dialog layar penuh, latar `--wr-bg`. Panggung berukuran rasio 9:16 (lebar `min(100vw, 100dvh * 9/16)`), tengah. Isi tiap layar adalah SVG 1080 x 1920. Bagian di luar rasio diisi latar yang sama.
+
+Kontrol (HTML, di atas SVG):
+
+- Bilah kemajuan: satu segmen per layar, tinggi 3px, di atas.
+- Tombol ikon 44px di kanan atas: "Jeda" (berubah menjadi "Putar"), "Unduh layar ini", "Tutup".
+- Ketuk 30% kiri: "Sebelumnya". Ketuk 70% kanan: "Berikutnya". Tahan: jeda sementara.
+- Panah kiri dan kanan di keyboard, Escape menutup. Fokus tetap di dalam dialog, dan kembali ke tombol pembuka saat ditutup.
+- Layar terakhir: dua tombol di bawah, "Bagikan" (hanya bila Web Share berkas didukung) dan "Unduh semua".
+- Tiap layar maju otomatis setelah 6 detik (`--wr-dur-slide`). Layar terakhir tidak maju. Dengan reduced motion: tidak ada gerak dan tidak maju otomatis.
+
+Setiap layar punya eyebrow di kiri atas ("WRAPPED 2026") dan "Kebiasaan Harian" di kaki. Zona aman story: tidak ada isi penting di 220 px teratas dan 250 px terbawah dari 1920.
+
+| # | Layar | Teks (persis) | Gerak |
+| --- | --- | --- | --- |
+| 1 | Pembuka | eyebrow "KEBIASAAN HARIAN", tahun besar (mis. "2026"), "Setahun kebiasaanmu," dan "dirangkum." | Angka tahun muncul satu per satu, orbit berputar, titik warna melayang naik |
+| 2 | Total | eyebrow "TOTAL", angka "hari selesai", "dari N kesempatan · P%", "Kamu mencentang di N hari berbeda." | Cincin terisi, angka berhitung naik |
+| 3 | Juara | eyebrow "JUARA TAHUN INI", ikon dan nama kebiasaan, "P% dari N hari terjadwal" | Lingkaran ikon muncul membal, cincin berdenyut |
+| 4 | Streak | eyebrow "STREAK TERBAIK", angka, "hari berturut-turut", "{nama} · {tgl} sampai {tgl}" (mis. "Study · 27 Jul sampai 1 Agu") | Angka berhitung naik, kotak hari muncul beruntun (maks. 42) |
+| 5 | Bulan | eyebrow "BULAN TERBAIK", nama bulan, "P% hari selesai", "Paling pelan: {Bulan} (P%)." (hanya bila ada bulan terlemah) | Batang 12 bulan tumbuh, bulan terbaik berwarna |
+| 6 | Hari | eyebrow "HARI FAVORIT", "Hari {nama hari}", "N catatan selesai," dan "paling banyak dibanding hari lain." | Batang 7 hari tumbuh, hari favorit berwarna |
+| 7 | Angka (hanya bila ada kebiasaan terukur) | eyebrow "TOTAL ANGKA", jumlah, satuan (kosong: "kali"), nama kebiasaan | Angka berhitung naik, cincin putus-putus berputar |
+| 8 | Kepribadian | eyebrow "KEPRIBADIANMU", motif, nama, dan kalimat dari `PRD.md` 8.10 | Motif tergambar, cincin berdenyut, nama muncul terlambat |
+| 9 | Ringkasan | eyebrow "RINGKASAN", "Itu ceritamu di {tahun}.", "N" + "hari selesai", "N" + "hari streak terbaik", nama juara + "juara tahun ini", batang skor 12 bulan, nama kepribadian, "Sampai bertemu tahun depan." | Angka muncul beruntun, batang tumbuh |
+
+Layar 3, 4, 5, 6, dan 7 dilewati bila datanya tidak ada (lihat `PRD.md` 8.10). Nomor di tabel mengikuti urutan penuh. Nama berkas unduhan memakai nomor urut sebenarnya: `wrapped-{tahun}-{nn}-{id}.png`, id: `pembuka`, `total`, `juara`, `streak`, `bulan`, `hari`, `angka`, `kepribadian`, `ringkasan`.
+
+### Unduh
+
+PNG 1080 x 1920 dibuat di perangkat dari SVG yang sama dengan tampilan, dengan font Manrope 700 dan Inter 600 tertanam. "Unduh layar ini" mengunduh satu layar. "Unduh semua" mengunduh semuanya berurutan. "Bagikan" memanggil Web Share dengan semua gambar. Gagal membuat gambar: banner galat "Gambar tidak bisa dibuat di perangkat ini." Gagal membagikan: "Gagal membagikan. Coba unduh gambarnya."
+
 ## Navigasi
 
 - Tab bar fixed. Tab aktif ditandai `aria-current="page"`.

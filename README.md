@@ -9,7 +9,7 @@ Paket ini berisi PRD, desain, dan task untuk membangun aplikasi PWA Kebiasaan Ha
 3. `design/SCREENS.md`: spesifikasi per layar dengan teks lengkap.
 4. `design/screens/`: screenshot acuan pixel-perfect (390 px, 2x).
 5. `design/reference/index.html`: prototipe final. Sumber untuk markup, SVG ikon, dan perilaku.
-6. `tasks/`: kerjakan berurutan, fase 0 sampai 6.
+6. `tasks/`: kerjakan berurutan, fase 0 sampai 6. Fase 7 untuk Wrapped (v1.1).
 
 ## Aturan untuk agent
 
@@ -18,7 +18,7 @@ Paket ini berisi PRD, desain, dan task untuk membangun aplikasi PWA Kebiasaan Ha
 - Teks UI harus sama persis dengan `design/SCREENS.md`.
 - Aturan streak mengikuti `PRD.md` bagian 8.2, bukan perilaku lama prototipe.
 - Jangan memakai Google Fonts atau pihak ketiga saat runtime. Semua aset dibundel.
-- Jangan membuat akun, server, atau sinkronisasi di v1.
+- Jangan membuat akun, server, atau sinkronisasi di v1 dan v1.1.
 
 ## Keputusan yang sudah diambil
 
@@ -30,6 +30,7 @@ Paket ini berisi PRD, desain, dan task untuk membangun aplikasi PWA Kebiasaan Ha
 | Tampilan kartu, Inter dan Manrope, aksen hijau | `design/DESIGN-SYSTEM.md` |
 | Streak melewati hari tidak dijadwalkan | `PRD.md` bagian 8.2 |
 | Pengingat hanya saat aplikasi terbuka, ekspor .ics untuk kalender | `PRD.md` bagian 11 |
+| Wrapped hanya di Desember, dihitung di perangkat, bisa diunduh sebagai PNG story | `PRD.md` bagian 8.10 |
 
 ## Menjalankan
 
@@ -51,7 +52,7 @@ npx playwright install chromium   # sekali saja
 npm run test:e2e       # e2e di lebar 360, 390, 430; offline; axe-core; regresi visual
 ```
 
-Regresi visual membandingkan dengan `design/screens/` (layar 01 sampai 05, dari prototipe) dan dengan acuan hasil implementasi (`design/screens/06-*`, `07-*`, `design/screens/dark/`, `tests/e2e/baseline/`). Setelah mengubah tampilan dengan sengaja: `UPDATE_REFS=1 npx playwright test --project=visual visual`. Perintah ini tidak pernah menimpa `design/screens/01` sampai `05`.
+Regresi visual membandingkan dengan `design/screens/` (layar 01 sampai 05, dari prototipe) dan dengan acuan hasil implementasi (`design/screens/06-*`, `07-*`, `design/screens/dark/`, `tests/e2e/baseline/`). Wrapped punya acuan sendiri (`design/screens/08-wrapped-ajakan.png`, `design/screens/wrapped/`, `tests/e2e/baseline/wrapped-unduh-*`). Setelah mengubah tampilan dengan sengaja: `UPDATE_REFS=1 npx playwright test --project=visual`. Perintah ini tidak pernah menimpa `design/screens/01` sampai `05`.
 
 ## Deploy
 
@@ -83,6 +84,7 @@ kebiasaan-harian/
     phase-4-bagikan.md
     phase-5-pengingat-integrasi.md
     phase-6-qa-rilis.md
+    phase-7-wrapped.md
 ```
 
 ## Catatan

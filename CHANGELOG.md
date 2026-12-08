@@ -1,5 +1,25 @@
 # Catatan rilis
 
+## 1.1.0 (Desember 2026)
+
+### Wrapped
+
+Ringkasan setahun bergaya story, hanya di bulan Desember. Aturan lengkap ada di `PRD.md` 8.10.
+
+- Kartu ajakan di Hari ini (Desember, minimal 14 hari bercatatan). "Nanti" menyembunyikannya sampai besok.
+- Cerita layar penuh dengan gerak: tahun, total hari selesai (cincin dan angka berhitung naik), juara, streak terbaik, bulan terbaik, hari favorit, total angka (bila ada kebiasaan terukur), kepribadian, dan ringkasan.
+- Enam kepribadian dengan aturan berurutan dan deterministik (Si Maraton, Si Konsisten, Si Comeback, Si Sprinter, Pejuang Akhir Pekan, Si Pembangun).
+- Kesempatan sebuah kebiasaan dihitung sejak catatan pertamanya, dan bulan berjalan baru dihitung mulai tanggal 15, agar skor adil bagi kebiasaan yang dibuat di tengah tahun.
+- Tiap layar bisa diunduh sebagai PNG 1080 x 1920 (ukuran story). Layar terakhir punya "Bagikan" (Web Share) dan "Unduh semua". Gambar dibuat di perangkat dengan font tertanam.
+- Ketuk kanan atau kiri untuk maju dan mundur, tahan untuk jeda, tombol Jeda dan Tutup, panah keyboard, dan Escape. Dengan `prefers-reduced-motion` semua gerak mati dan cerita tidak maju otomatis.
+- Tidak ada Wrapped bulanan atau di luar Desember. Tidak ada perbandingan dengan pengguna lain, dan tidak ada data yang keluar dari perangkat.
+
+### Perbaikan
+
+- Warna bilah sistem Android (status bar) mengikuti mode gelap lewat dua `theme-color` yang bergantung pada `prefers-color-scheme`.
+- Jarak 12 px antara kartu ringkasan dan kartu kebiasaan di Statistik.
+- Konfigurasi `vercel.json` (CSP, cache, header keamanan) untuk deploy di Vercel.
+
 ## 1.0.0 (8 Desember 2026)
 
 Rilis pertama Kebiasaan Harian, aplikasi web yang bisa dipasang (PWA). Semua data tersimpan di perangkat. Tidak ada akun, server, atau sinkronisasi.

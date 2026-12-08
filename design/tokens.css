@@ -91,6 +91,20 @@
 
   /* Gerak */
   --dur-fast: 0.3s;
+
+  /* Wrapped (v1.1): layar cerita selalu gelap, tidak berubah mengikuti tema */
+  --wr-bg: #0b0f0d;
+  --wr-ink: #ffffff;
+  --wr-soft: #b9c3bd;
+  --wr-faint: #2a3430;
+  --wr-c1: #6fc29a;
+  --wr-c2: #7aa7f0;
+  --wr-c3: #f0a266;
+  --wr-c4: #c68bf0;
+  --wr-c5: #f06b88;
+  --wr-c6: #5fd0d0;
+  --wr-dur-slide: 6s; /* lama satu layar cerita */
+  --wr-dur-in: 0.8s; /* masuknya elemen */
 }
 
 @media (prefers-color-scheme: dark) {

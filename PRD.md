@@ -66,6 +66,10 @@ Ukuran keberhasilan:
 - Pemasangan sebagai aplikasi (installable) dan dukungan offline penuh.
 - Pengingat dalam aplikasi, serta ekspor jadwal ke berkas kalender (.ics).
 
+### 6.1a Masuk di versi 1.1
+
+- Wrapped tahunan, hanya terbuka di bulan Desember: cerita bergaya story dengan gerak, dengan kartu 1080 x 1920 yang bisa diunduh dan dibagikan (F-14, bagian 8.10).
+
 ### 6.2 Tidak masuk
 
 - Akun, sinkronisasi cloud, dan berbagi antar pengguna.
@@ -182,6 +186,45 @@ Berdasarkan total catatan selesai di semua kebiasaan: 10, 50, 100, 365, dan 1.00
 - Pulihkan: `archivedAt` dihapus. Hari selama diarsipkan tetap kosong, sehingga streak bisa kembali ke 0 sesuai 8.2. Tidak ada pengecualian.
 - Hapus permanen: hanya dari daftar arsip di Pengaturan, dengan dua ketukan. Tidak bisa dibatalkan, dan hanya menghapus kebiasaan itu.
 
+### 8.10 Wrapped (v1.1)
+
+Ringkasan setahun, dihitung dari semua kebiasaan, termasuk yang diarsipkan (sejalan dengan 8.9). Seluruhnya dihitung di perangkat dari data `done`. Tidak ada data yang dikirim ke mana pun.
+
+**Kapan tersedia.** Hanya jika bulan lokal adalah Desember. Tahunnya adalah tahun berjalan, dihitung dari 1 Januari sampai hari ini. Di luar Desember tidak ada tombol dan tidak ada layar Wrapped. Tidak ada Wrapped bulanan atau 12 bulan.
+
+**Syarat data.** Minimal 14 hari berbeda yang memiliki sedikitnya satu catatan selesai di tahun itu. Kurang dari itu, Wrapped tidak ditawarkan.
+
+**Ukuran yang dihitung** (semuanya untuk tahun itu, sampai hari ini):
+
+| Nama | Aturan |
+| --- | --- |
+| `hari selesai` | jumlah hari kebiasaan `isDone`, semua kebiasaan (sama dengan 8.6) |
+| `kesempatan` dan `skor` | jumlah hari dijadwalkan dan `round(selesai / kesempatan * 100)` (8.5). Khusus Wrapped, kesempatan sebuah kebiasaan dihitung mulai tanggal catatan pertamanya (kebiasaan yang baru dibuat Juli tidak dihukum untuk Januari sampai Juni) |
+| `hari aktif` | jumlah hari berbeda yang punya minimal satu catatan selesai |
+| `juara` | kebiasaan dengan skor tertinggi di antara yang punya minimal 14 hari dijadwalkan. Seri: yang hari selesainya lebih banyak. Bila tidak ada yang memenuhi: yang hari selesainya terbanyak |
+| `streak terbaik` | streak terpanjang satu kebiasaan dalam tahun itu (aturan 8.3, mulai 1 Januari), beserta tanggal awal dan akhir |
+| `bulan terbaik` dan `terlemah` | skor gabungan per bulan, hanya bulan dengan minimal 7 hari dijadwalkan. Bulan berjalan baru dihitung mulai tanggal 15 (bulan yang baru separuh jadi tidak adil). Seri: bulan yang lebih awal. Terlemah kosong bila hanya satu bulan memenuhi |
+| `hari favorit` | hari dalam minggu dengan catatan selesai terbanyak (semua kebiasaan). Seri: yang lebih awal dalam urutan Senin sampai Minggu |
+| `total terukur` | untuk kebiasaan terukur dengan jumlah nilai terbesar di tahun itu (`sumVal`), bila lebih dari 0 |
+| `comeback` | jeda terpanjang antar dua hari aktif berurutan. Dihitung comeback bila jeda 14 hari atau lebih dan setelahnya ada minimal 7 hari aktif |
+
+**Kepribadian.** Dipilih dengan aturan berurutan, yang pertama terpenuhi yang dipakai. Aturan ini deterministik: data yang sama selalu menghasilkan kepribadian yang sama.
+
+| Urutan | Nama | Syarat | Kalimat |
+| --- | --- | --- | --- |
+| 1 | Si Maraton | streak terbaik 30 hari atau lebih | Napasmu panjang. Satu rangkaian yang tidak mau putus. |
+| 2 | Si Konsisten | skor 75 atau lebih | Hari demi hari, kamu datang. Ritmemu stabil. |
+| 3 | Si Comeback | ada comeback | Kamu pernah berhenti, lalu kembali dan bertahan. Itu yang paling sulit. |
+| 4 | Si Sprinter | skor bulan terbaik 85 atau lebih, dan skor tahun di bawah 60 | Saat kamu fokus, hasilnya luar biasa. Tinggal diperpanjang napasnya. |
+| 5 | Pejuang Akhir Pekan | Sabtu dan Minggu menyumbang 40% atau lebih dari hari selesai | Akhir pekan adalah waktumu. Hari kerja tinggal menyusul. |
+| 6 | Si Pembangun | selain di atas | Fondasinya sudah ada. Tahun depan tinggal ditumpuk. |
+
+**Teks.** Semua kalimat di layar ada di `design/SCREENS.md` layar 7 dan harus persis. Nada: hangat, tidak menghakimi. Tidak ada perbandingan dengan pengguna lain.
+
+**Unduh.** Setiap layar cerita bisa diunduh sebagai PNG 1080 x 1920 (rasio story). Layar terakhir juga menyediakan Bagikan (Web Share berkas bila didukung) dan Unduh semua. Gambar dibuat di perangkat, memakai font yang dibundel.
+
+**Gerak.** Layar cerita bergerak (hitung naik, cincin, batang tumbuh). Bila pengguna memilih `prefers-reduced-motion`, semua gerak dimatikan dan cerita tidak maju otomatis. Cerita bisa dijeda.
+
 ## 9. Kebutuhan fungsional
 
 | ID | Kebutuhan | Kriteria terima |
@@ -199,6 +242,7 @@ Berdasarkan total catatan selesai di semua kebiasaan: 10, 50, 100, 365, dan 1.00
 | F-11 | Ekspor jadwal ke kalender | Setiap kebiasaan bisa diekspor sebagai berkas .ics dengan pengulangan sesuai hari yang dijadwalkan. |
 | F-12 | Ubah kebiasaan | Mengetuk nama kebiasaan di Hari ini membuka sheet Ubah. Nama, warna, ikon, hari, waktu, dan (untuk terukur) satuan, target, aturan target bisa diubah dan tersimpan di IndexedDB. Validasi sama dengan Tambah. Jenis tidak bisa diubah. |
 | F-13 | Arsip kebiasaan | Kebiasaan bisa diarsipkan dari sheet Ubah. Kebiasaan arsip tidak tampil di Hari ini dan Statistik, tetapi riwayatnya tersimpan. Di Pengaturan, pengguna bisa memulihkannya atau menghapusnya permanen. |
+| F-14 | Wrapped (v1.1) | Di bulan Desember, kartu ajakan "Wrapped" tampil di Hari ini bila syarat data terpenuhi. Mengetuknya membuka cerita layar penuh sesuai 8.10. Tiap layar bisa diunduh sebagai PNG 1080 x 1920, dan layar terakhir bisa dibagikan. Di luar Desember tidak ada akses. |
 
 ## 10. Kebutuhan non-fungsional
 
@@ -263,6 +307,7 @@ kebiasaan-harian/
       stats.ts          # periodKeys, periodStat, stats, motivation, milestones
       chart.ts          # lineChart (menghasilkan SVG string)
       schema.ts         # validasi impor
+      wrapped.ts        # ukuran dan kepribadian Wrapped (8.10)
     storage/
       db.ts             # IndexedDB
     ui/
@@ -274,6 +319,7 @@ kebiasaan-harian/
       settings.ts
       share.ts          # sheet bagikan dan drawCard
       reminder.ts       # F-09 dan F-11
+      wrapped.ts        # cerita Wrapped, kartu ajakan, dan unduhan (F-14)
   tests/
     unit/
     e2e/
