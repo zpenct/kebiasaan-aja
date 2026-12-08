@@ -26,6 +26,7 @@
         <!-- Hari ini -->
         <section id="v-today" class="stack" aria-label="Hari ini">
           <div id="reminder"></div>
+          <div id="wrappedCta"></div>
           <div class="week" id="week" role="group" aria-label="Pilih tanggal"></div>
           <div class="card summary">
             <div>
@@ -197,6 +198,61 @@
           </div>
           <p class="note">Tahan gambar untuk menyimpan, lalu bagikan dari galeri.</p>
           <button class="btn ghost" id="shareBack" type="button">Ubah lagi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wrapped (v1.1) -->
+    <div class="wrapped" id="wrapped" role="dialog" aria-modal="true" aria-label="Wrapped" hidden>
+      <div class="wr-stage" id="wrStage">
+        <div class="wr-slide" id="wrSlide" role="group" aria-roledescription="layar"></div>
+        <div class="wr-top">
+          <div class="wr-bars" id="wrBars" aria-hidden="true"></div>
+          <div class="wr-tools">
+            <button
+              class="wr-tool"
+              id="wrPause"
+              type="button"
+              aria-label="Jeda"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+                <path class="i-play" d="M8 5l11 7-11 7z" />
+              </svg>
+            </button>
+            <button class="wr-tool" id="wrSave" type="button" aria-label="Unduh layar ini">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
+              </svg>
+            </button>
+            <button class="wr-tool" id="wrClose" type="button" aria-label="Tutup">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button class="wr-hit wr-prev" id="wrPrev" type="button" aria-label="Sebelumnya"></button>
+        <button class="wr-hit wr-next" id="wrNext" type="button" aria-label="Berikutnya"></button>
+        <div class="wr-end" id="wrEnd" hidden>
+          <button class="btn" id="wrShare" type="button" hidden>Bagikan</button>
+          <button class="btn ghost" id="wrSaveAll" type="button">Unduh semua</button>
         </div>
       </div>
     </div>

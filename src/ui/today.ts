@@ -9,6 +9,7 @@ import { openEdit } from './edit';
 import { refresh } from './router';
 import { renderReminder } from './reminder';
 import { state, upsertHabit } from './state';
+import { renderWrappedCta } from './wrapped';
 
 const longDate = (d: Date): string =>
   d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -72,6 +73,7 @@ function renderRow(h: Habit): string {
 
 export function renderToday(): void {
   renderReminder();
+  renderWrappedCta();
   renderWeek();
   const habits = activeHabits(state.habits);
   const due = habits.filter((h) => isDue(h, state.sel));

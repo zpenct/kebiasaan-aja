@@ -15,6 +15,7 @@ import { initShare } from './ui/share';
 import { setHabits, state } from './ui/state';
 import { initStats, renderStats } from './ui/stats';
 import { initToday, renderToday } from './ui/today';
+import { initWrapped } from './ui/wrapped';
 
 function renderHeader(): void {
   $('#dateLabel').textContent = today().toLocaleDateString('id-ID', {
@@ -50,6 +51,7 @@ async function boot(): Promise<void> {
   initSettings();
   initShare();
   initReminder();
+  initWrapped();
 
   try {
     const { habits, error } = await seedIfEmpty(today());
