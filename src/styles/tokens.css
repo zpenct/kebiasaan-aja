@@ -1,0 +1,128 @@
+/*
+ * Kebiasaan Harian: token desain.
+ * Sumber kebenaran: design/reference/index.html (versi final).
+ * Salin file ini ke src/styles/tokens.css. Jangan menulis ulang nilai di komponen.
+ */
+
+:root {
+  /* Warna dasar, light */
+  --bg: #f4f6f3;
+  --surface: #ffffff;
+  --ink: #16201b;
+  --muted: #65716b;
+  --line: #e0e6e1;
+  --accent: #2f7d5b;
+  --accent-soft: #dcefe5;
+  --on-accent: #ffffff;
+  --warn: #a35b1c;
+
+  /* Warna kebiasaan (palet 6). Dipilih saat membuat kebiasaan. */
+  --habit-1: #2f7d5b;
+  --habit-2: #3f6fb5;
+  --habit-3: #b8692a;
+  --habit-4: #8a4fb0;
+  --habit-5: #c0405a;
+  --habit-6: #2e8c8c;
+
+  /* Font */
+  --font-ui: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: Manrope, Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+
+  /* Skala tipe (px) */
+  --fs-micro: 10px; /* hanya di SVG batang bulan */
+  --fs-11: 11px; /* label KPI, legenda, caption kecil */
+  --fs-12: 12px; /* eyebrow, meta, tab, caption */
+  --fs-13: 13px; /* chip, catatan */
+  --fs-14: 14px; /* body, nama kebiasaan, tombol */
+  --fs-16: 16px; /* angka hari pada strip, input numerik */
+  --fs-17: 17px; /* judul kartu statistik (Manrope 700) */
+  --fs-18: 18px; /* judul sheet */
+  --fs-20: 20px; /* angka KPI */
+  --fs-26: 26px; /* judul layar */
+  --fs-28: 28px; /* ringkasan hari ini */
+  --fs-34: 34px; /* angka ringkasan periode */
+
+  /* Bobot */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Line height */
+  --lh-body: 1.5;
+  --lh-tight: 1;
+
+  /* Spasi (px) */
+  --sp-2: 2px;
+  --sp-4: 4px;
+  --sp-6: 6px;
+  --sp-8: 8px;
+  --sp-10: 10px;
+  --sp-12: 12px;
+  --sp-14: 14px;
+  --sp-16: 16px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+
+  /* Radius (px) */
+  --r-4: 4px;
+  --r-6: 6px;
+  --r-12: 12px;
+  --r-14: 14px;
+  --r-16: 16px;
+  --r-pill: 99px;
+
+  /* Ukuran komponen (px) */
+  --size-check: 44px; /* lingkaran centang */
+  --size-step: 36px; /* tombol + dan - */
+  --size-swatch: 36px;
+  --size-input-num: 64px; /* lebar input angka */
+  --size-control-h: 44px; /* tinggi input angka */
+  --size-icon-tab: 22px;
+  --size-icon-check: 20px;
+  --size-tick: 4px; /* bilah warna di kiri baris */
+  --size-dot: 10px;
+  --size-heat: 1fr; /* heatmap: kolom 14 atau 7 */
+
+  /* Lebar layout */
+  --max-app: 440px;
+  --gutter: 16px; /* minimal, ditambah safe-area */
+
+  /* Gerak */
+  --dur-fast: 0.3s;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0f1412;
+    --surface: #171f1b;
+    --ink: #e8efea;
+    --muted: #8c9a92;
+    --line: #26312c;
+    --accent: #6fc29a;
+    --accent-soft: #1e3a2e;
+    --on-accent: #0f1412;
+    --warn: #e3a36a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f1412;
+  --surface: #171f1b;
+  --ink: #e8efea;
+  --muted: #8c9a92;
+  --line: #26312c;
+  --accent: #6fc29a;
+  --accent-soft: #1e3a2e;
+  --on-accent: #0f1412;
+  --warn: #e3a36a;
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0s;
+  }
+}

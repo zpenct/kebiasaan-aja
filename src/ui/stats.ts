@@ -1,0 +1,153 @@
+import { MONTH_LABELS } from '../domain/constants';
+import { dkey, monthKeys, today } from '../domain/dates';
+import { renderLineChart } from '../domain/chart';
+import { activeHabits, countDone, isDone, isDue, sumVal } from '../domain/habit';
+import {
+  firstDoneDate,
+  hasRecords,
+  motivation,
+  periodKeys,
+  periodStat,
+  reachedMilestones,
+  totalDone,
+} from '../domain/stats';
+import { streak } from '../domain/streak';
+import type { Habit, Period } from '../domain/types';
+import { $, esc } from './dom';
+import { openShare } from './share';
+import { state } from './state';
+
+const PERIODS: [Period, string][] = [
+  ['minggu', 'Minggu'],
+  ['bulan', 'Bulan'],
+  ['tahun', 'Tahun'],
+  ['semua', '12 bulan'],
+];
+const EYEBROW: Record<Period, string> = {
+  minggu: 'Ringkasan minggu ini',
+  bulan: 'Ringkasan bulan ini',
+  tahun: 'Ringkasan tahun ini',
+  semua: 'Ringkasan 12 bulan terakhir',
+};
+
+function summaryCard(habits: Habit[], keys: string[], t: Date): string {
+  let due = 0;
+  let hit = 0;
+  for (const h of habits) {
+    const s = periodStat(h, keys, t);
+    due += s.due;
+    hit += s.hit;
+  }
+  const rate = due ? Math.round((hit / due) * 100) : 0;
+  const bestNow = Math.max(0, ...habits.map((h) => streak(h, t)));
+  const total = totalDone(state.habits, t);
+  const first = firstDoneDate(state.habits);
+  const since = first
+    ? first.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+    : null;
+  const { reached, next } = reachedMilestones(total);
+  return (
+    `<section class="card summary-card" aria-label="Ringkasan">` +
+    `<p class="eyebrow">${EYEBROW[state.period]}</p>` +
+    `<div class="bigline"><b>${hit}</b><span>dari ${due} kesempatan selesai · ${rate}%</span></div>` +
+    `<div class="bar" role="progressbar" aria-valuenow="${rate}" aria-valuemin="0" aria-valuemax="100" aria-label="Skor periode"><span style="--p:${rate}%"></span></div>` +
+    `<p class="motto">${motivation(rate, hasRecords(habits, keys, t))}</p>` +
+    `<div class="facts"><div><b>${bestNow}</b><span>Streak terpanjang saat ini (hari)</span></div>` +
+    `<div><b>${total}</b><span>Total catatan selesai</span></div></div>` +
+    (since ? `<p class="muted small">Perjalananmu dimulai ${since}.</p>` : '') +
+    `<div class="milestones" role="group" aria-label="Pencapaian">` +
+    reached.map((m) => `<span class="badge on">${m.label}</span>`).join('') +
+    (next ? `<span class="badge">Berikutnya: ${next.label}</span>` : '') +
+    `</div></section>`
+  );
+}
+
+function heatmap(h: Habit, keys: string[], t: Date): string {
+  const todayKey = dkey(t);
+  const s = periodStat(h, keys, t);
+  const cells = keys
+    .map((k) => {
+      const due = isDue(h, k);
+      const cls = [
+        due && isDone(h, k) ? 'on' : '',
+        due ? '' : 'skip',
+        k === todayKey ? 'today' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return `<span class="${cls}"></span>`;
+    })
+    .join('');
+  return (
+    `<div class="heat${state.period === 'minggu' ? ' week' : ''}" role="img" ` +
+    `aria-label="Riwayat ${esc(h.name)}: ${s.hit} dari ${s.due} hari terjadwal selesai">${cells}</div>`
+  );
+}
+
+function monthBars(h: Habit, t: Date): string {
+  const first = state.period === 'tahun' ? 0 : t.getMonth() - 11;
+  const count = state.period === 'tahun' ? t.getMonth() + 1 : 12;
+  const parts: string[] = [];
+  const bars = Array.from({ length: count }, (_, i) => {
+    const month = new Date(t.getFullYear(), first + i, 1);
+    const ps = periodStat(h, monthKeys(month), t);
+    const label = MONTH_LABELS[month.getMonth()];
+    parts.push(`${label} ${ps.rate}%`);
+    return `<div class="mbar"><div class="mtrack"><span style="--h:${ps.rate}%"></span></div><small>${label}</small></div>`;
+  }).join('');
+  return `<div class="months" role="img" aria-label="Skor per bulan untuk ${esc(h.name)}: ${parts.join(', ')}">${bars}</div>`;
+}
+
+function habitCard(h: Habit, keys: string[], t: Date): string {
+  const s = periodStat(h, keys, t);
+  const isNum = h.type === 'num';
+  const totalKpi = isNum
+    ? `<div class="kpi"><b>${sumVal(h, keys, dkey(t))}</b><span>Total${h.unit ? ` ${esc(h.unit)}` : ''}</span></div>`
+    : `<div class="kpi"><b>${countDone(h, keys, dkey(t))}</b><span>Total</span></div>`;
+  const visual =
+    state.period === 'minggu'
+      ? heatmap(h, keys, t)
+      : state.period === 'bulan'
+        ? heatmap(h, monthKeys(t), t)
+        : monthBars(h, t);
+  return (
+    `<article class="card hcard" style="--c:${h.color}">` +
+    `<div class="hhead"><i aria-hidden="true"></i><h2>${esc(h.name)}</h2>` +
+    `<button class="ghost-sm" type="button" data-share="${h.id}" aria-label="Bagikan streak: ${esc(h.name)}">Bagikan streak</button></div>` +
+    `<div class="kpis"><div class="kpi"><b>${s.rate}%</b><span>Skor periode</span></div>` +
+    `<div class="kpi"><b>${streak(h, t)}</b><span>Streak (hari)</span></div>${totalKpi}</div>` +
+    `${renderLineChart(h, keys, t)}${visual}` +
+    `<div class="legend"><span></span> Belum <span class="on"></span> Selesai <span class="skip"></span> Libur</div>` +
+    `</article>`
+  );
+}
+
+export function renderStats(): void {
+  $('#periodTabs').innerHTML = PERIODS.map(
+    ([k, l]) =>
+      `<button type="button" class="chip" data-period="${k}" aria-pressed="${k === state.period}">${l}</button>`,
+  ).join('');
+  const box = $('#statsList');
+  const habits = activeHabits(state.habits);
+  if (!habits.length) {
+    box.innerHTML = '<p class="muted">Belum ada data untuk ditampilkan.</p>';
+    return;
+  }
+  const t = today();
+  const keys = periodKeys(state.period, t);
+  box.innerHTML = summaryCard(habits, keys, t) + habits.map((h) => habitCard(h, keys, t)).join('');
+}
+
+export function initStats(): void {
+  $('#periodTabs').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-period]');
+    if (!b) return;
+    state.period = b.dataset.period as Period;
+    renderStats();
+    document.querySelector<HTMLElement>(`[data-period="${state.period}"]`)?.focus();
+  });
+  $('#statsList').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-share]');
+    if (b) openShare(b.dataset.share!);
+  });
+}
