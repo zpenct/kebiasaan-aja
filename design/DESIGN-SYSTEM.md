@@ -372,6 +372,13 @@ Token: `--bd-1` `#8C9A92` (Pemula), `--bd-2` `#6FC29A` (Tunas), `--bd-3` `#7AA7F
 - Baris lencana di kartu Statistik (`.bdrow`): di bawah header kartu. Medali 32px, teks "Level N · Nama" 13px semibold, di bawahnya 12px muted "N hari lagi ke Nama" atau "Level tertinggi", lalu bilah 4px (trek `--line`, isi warna level).
 - Medali kecil di Hari ini (`.bd-mini`): 16px, setelah nama kebiasaan, hanya level 2 ke atas. Teks tersembunyi untuk pembaca layar: "(level Nama)".
 
+### 10.2 Ikon dan gerak (v1.3)
+
+- Ikon garis 24 x 24, stroke 2, `currentColor`, jalur di `src/ui/icons.ts`: share, close, back, download, copy, check, sort, grip. Ikon selalu `aria-hidden`; tombol ikon wajib punya `aria-label`. Tombol ikon 44px (36px di dalam kartu dan banner).
+- Token gerak: `--dur-press` 0.12s, `--dur-pop` 0.28s, `--dur-fast` 0.3s, `--ease-out`, `--ease-spring`, `--shadow-lift`. Semuanya 0s bila `prefers-reduced-motion`.
+- Cincin skor: `.ring`, lingkar 4.5, dasar `--line`, isi `--accent`. Batang tren: `.spark`, 36px, batang `--accent`, hari tanpa jadwal `--line`.
+- Jangan memakai animasi `animation` pada `main > section` : di Chromium ini membuat `canvas.toBlob` tertunda beberapa detik. Kartu Bagikan memakai `toDataURL` agar tidak bergantung pada waktu senggang.
+
 ## 11. Teks dan bahasa
 
 - Bahasa: Indonesia. Format tanggal `id-ID`. Tanggal panjang: "Senin, 7 Desember".

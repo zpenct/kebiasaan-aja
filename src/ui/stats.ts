@@ -3,12 +3,12 @@ import { dkey, monthKeys, today } from '../domain/dates';
 import { renderLineChart } from '../domain/chart';
 import { activeHabits, countDone, isDone, isDue, sumVal } from '../domain/habit';
 import {
-  firstDoneDate,
   hasRecords,
   motivation,
   periodKeys,
   periodStat,
   reachedMilestones,
+  summaryTrend,
   totalDone,
 } from '../domain/stats';
 import { badgeFor } from '../domain/badge';
@@ -16,6 +16,8 @@ import { bestStreak, streak } from '../domain/streak';
 import type { Habit, Period } from '../domain/types';
 import { $, esc } from './dom';
 import { badgeSvg } from './badge-art';
+import { icon } from './icons';
+import { sortBar, sorted } from './sort';
 import { openShare } from './share';
 import { state } from './state';
 
@@ -43,24 +45,29 @@ function summaryCard(habits: Habit[], keys: string[], t: Date): string {
   const rate = due ? Math.round((hit / due) * 100) : 0;
   const bestNow = Math.max(0, ...habits.map((h) => streak(h, t)));
   const total = totalDone(state.habits, t);
-  const first = firstDoneDate(state.habits);
-  const since = first
-    ? first.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-    : null;
-  const { reached, next } = reachedMilestones(total);
+  const { reached } = reachedMilestones(total);
+  const last = reached[reached.length - 1];
+  const trend = summaryTrend(habits, state.period, t);
+  const bars = trend
+    .map((b) => `<span${b.has ? '' : ' class="none"'} style="--h:${Math.max(b.rate, 6)}%"></span>`)
+    .join('');
   return (
-    `<section class="card summary-card" aria-label="Ringkasan">` +
-    `<p class="eyebrow">${EYEBROW[state.period]}</p>` +
-    `<div class="bigline"><b>${hit}</b><span>dari ${due} kesempatan selesai · ${rate}%</span></div>` +
-    `<div class="bar" role="progressbar" aria-valuenow="${rate}" aria-valuemin="0" aria-valuemax="100" aria-label="Skor periode"><span style="--p:${rate}%"></span></div>` +
+    `<section class="card sumc" aria-label="Ringkasan">` +
+    `<div class="sumc-head"><p class="eyebrow">${EYEBROW[state.period]}</p>` +
+    (last ? `<span class="badge on">${last.label}</span>` : '') +
+    `</div>` +
+    `<div class="sumc-main">` +
+    `<div class="ring" role="img" aria-label="Skor periode ${rate}%">` +
+    `<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-bg" cx="20" cy="20" r="16" pathLength="100"/>` +
+    `<circle class="ring-fg" cx="20" cy="20" r="16" pathLength="100" style="--v:${rate}"/></svg>` +
+    `<b>${rate}%</b></div>` +
+    `<div class="sumc-nums">` +
+    `<div><b>${hit}<small>/${due}</small></b><span>Selesai</span></div>` +
+    `<div><b>${bestNow}</b><span>Streak</span></div>` +
+    `<div><b>${total}</b><span>Total</span></div></div></div>` +
+    `<div class="spark" role="img" aria-label="Tren skor semua kebiasaan">${bars}</div>` +
     `<p class="motto">${motivation(rate, hasRecords(habits, keys, t))}</p>` +
-    `<div class="facts"><div><b>${bestNow}</b><span>Streak terpanjang saat ini (hari)</span></div>` +
-    `<div><b>${total}</b><span>Total catatan selesai</span></div></div>` +
-    (since ? `<p class="muted small">Perjalananmu dimulai ${since}.</p>` : '') +
-    `<div class="milestones" role="group" aria-label="Pencapaian">` +
-    reached.map((m) => `<span class="badge on">${m.label}</span>`).join('') +
-    (next ? `<span class="badge">Berikutnya: ${next.label}</span>` : '') +
-    `</div></section>`
+    `</section>`
   );
 }
 
@@ -100,14 +107,15 @@ function monthBars(h: Habit, t: Date): string {
   return `<div class="months" role="img" aria-label="Skor per bulan untuk ${esc(h.name)}: ${parts.join(', ')}">${bars}</div>`;
 }
 
-function badgeRow(h: Habit, t: Date): string {
+function badgeParts(h: Habit, t: Date): { chip: string; bar: string } {
   const b = badgeFor(bestStreak(h, t));
   const sub = b.next ? `${b.sisa} hari lagi ke ${b.next.name}` : 'Level tertinggi';
-  return (
-    `<div class="bdrow" data-level="${b.level}">${badgeSvg(b.level, 32)}` +
-    `<div class="bdtext"><b>Level ${b.level} · ${b.name}</b><span>${sub}</span>` +
-    `<div class="bdbar" style="--p:${b.pct}%" aria-hidden="true"><i></i></div></div></div>`
-  );
+  return {
+    chip:
+      `<span class="bdchip" data-level="${b.level}" title="Level ${b.level} · ${b.name}">` +
+      `${badgeSvg(b.level, 16)}<span>${b.name}</span><span class="sr-only"> (level ${b.level}). ${sub}</span></span>`,
+    bar: `<div class="bdbar" data-level="${b.level}" style="--p:${b.pct}%" aria-hidden="true"><i></i></div>`,
+  };
 }
 
 function habitCard(h: Habit, keys: string[], t: Date): string {
@@ -122,12 +130,14 @@ function habitCard(h: Habit, keys: string[], t: Date): string {
       : state.period === 'bulan'
         ? heatmap(h, monthKeys(t), t)
         : monthBars(h, t);
+  const bd = badgeParts(h, t);
   return (
     `<article class="card hcard" style="--c:${h.color}">` +
-    `<div class="hhead"><i aria-hidden="true"></i><h2>${esc(h.name)}</h2>` +
-    `<button class="ghost-sm" type="button" data-share="${h.id}" aria-label="Bagikan streak: ${esc(h.name)}">Bagikan streak</button></div>` +
-    `${badgeRow(h, t)}<div class="kpis"><div class="kpi"><b>${s.rate}%</b><span>Skor periode</span></div>` +
-    `<div class="kpi"><b>${streak(h, t)}</b><span>Streak (hari)</span></div>${totalKpi}</div>` +
+    `<div class="hhead"><i aria-hidden="true"></i><h2>${esc(h.name)}</h2>${bd.chip}` +
+    `<button class="icon-btn" type="button" data-share="${h.id}" aria-label="Bagikan streak: ${esc(h.name)}">${icon('share')}</button></div>` +
+    `${bd.bar}` +
+    `<div class="kpis"><div class="kpi"><b>${s.rate}%</b><span>Skor</span></div>` +
+    `<div class="kpi"><b>${streak(h, t)}</b><span>Streak</span></div>${totalKpi}</div>` +
     `${renderLineChart(h, keys, t)}${visual}` +
     `<div class="legend"><span></span> Belum <span class="on"></span> Selesai <span class="skip"></span> Libur</div>` +
     `</article>`
@@ -143,11 +153,14 @@ export function renderStats(): void {
   const habits = activeHabits(state.habits);
   if (!habits.length) {
     box.innerHTML = '<p class="muted">Belum ada data untuk ditampilkan.</p>';
+    $('#statsBar').innerHTML = '';
     return;
   }
   const t = today();
   const keys = periodKeys(state.period, t);
-  box.innerHTML = summaryCard(habits, keys, t) + habits.map((h) => habitCard(h, keys, t)).join('');
+  $('#statsBar').innerHTML = habits.length > 1 ? sortBar(false) : '';
+  const ordered = sorted(habits, keys);
+  box.innerHTML = summaryCard(habits, keys, t) + ordered.map((h) => habitCard(h, keys, t)).join('');
 }
 
 export function initStats(): void {

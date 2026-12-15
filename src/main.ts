@@ -13,6 +13,7 @@ import { currentView, initRouter, refresh, registerView, showView } from './ui/r
 import { initSettings, renderSettings } from './ui/settings';
 import { initShare } from './ui/share';
 import { setHabits, state } from './ui/state';
+import { initSort } from './ui/sort';
 import { initStats, renderStats } from './ui/stats';
 import { initToday, renderToday } from './ui/today';
 import { initWrapped } from './ui/wrapped';
@@ -44,6 +45,7 @@ async function boot(): Promise<void> {
   registerView('settings', renderSettings);
   registerView('add', () => undefined);
   initRouter();
+  initSort();
   initToday();
   initStats();
   initAdd();

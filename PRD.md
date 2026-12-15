@@ -75,6 +75,13 @@ Ukuran keberhasilan:
 - Lencana level per kebiasaan, naik menurut streak terbaik, tampil di Statistik dan Hari ini, dan menjadi hiasan kartu Bagikan (F-15, bagian 8.11).
 - Caption bawaan saat Bagikan streak, dan tombol "Salin caption" (F-07).
 
+### 6.1c Masuk di versi 1.3
+
+- Urutan kebiasaan di Hari ini dan Statistik: menu urutan dan atur urutan sendiri dengan seret (F-16, bagian 8.12).
+- Ringkasan Statistik dan kartu kebiasaan yang lebih ringkas, dengan cincin dan batang tren (F-17).
+- Tombol bertulisan diganti ikon yang umum dikenal (Bagikan, Tutup, Batal, Unduh, Salin), dengan nama aksesibel tetap ada (F-17).
+- Gerak halus saat menekan, mencentang, dan membuka sheet, mati bila `prefers-reduced-motion` (bagian 8.13).
+
 ### 6.2 Tidak masuk
 
 - Akun, sinkronisasi cloud, dan berbagi antar pengguna.
@@ -246,6 +253,25 @@ Tiap kebiasaan punya satu lencana, dihitung dari **streak terbaik** (8.3), jadi 
 - Kartu Bagikan level 1 tampil seperti kartu biasa. Level 2 sampai 5 menambah bingkai, medali, dan kilau yang makin mewah (`design/DESIGN-SYSTEM.md` 10.1).
 - Tidak ada perbandingan dengan pengguna lain dan tidak ada data yang keluar dari perangkat.
 
+### 8.12 Urutan kebiasaan (v1.3)
+
+| Mode | Aturan |
+| --- | --- |
+| Urutanku (bawaan) | Menurut `order` yang diatur pengguna, lalu posisi di data bila `order` kosong |
+| Nama A–Z | Abjad, tanpa membedakan huruf besar dan kecil |
+| Streak tertinggi | Streak saat ini menurun |
+| Skor tertinggi | Skor 30 hari (Hari ini) atau skor periode terpilih (Statistik), menurun |
+| Belum selesai dulu | Yang belum selesai pada tanggal terpilih di atas |
+
+- Semua mode stabil: seri jatuh ke urutan manual.
+- Pilihan mode disimpan di perangkat (`localStorage`) dan berlaku di Hari ini dan Statistik. Ringkasan Statistik tidak terpengaruh.
+- Atur urutan sendiri hanya di Hari ini. Memilihnya memindah mode ke Urutanku. Memindah satu baris memberi nomor `order` 0..n-1 ke kebiasaan aktif yang berubah, tersimpan di IndexedDB dan ikut ekspor.
+- Di mode ini centang disembunyikan agar tidak tersentuh saat menyeret. Alternatif keyboard: panah atas dan bawah pada pegangan.
+
+### 8.13 Gerak halus (v1.3)
+
+Tekan tombol: mengecil 4%. Centang: membal ringan dan bergetar 8 ms bila didukung. Sheet naik 12 px. Menu urutan muncul dari pojok. Cincin, batang, dan bilah level tumbuh sekali saat tampil. Semua durasi dari token (`--dur-press`, `--dur-pop`, `--dur-fast`) dan mati bila gerak dikurangi.
+
 ## 9. Kebutuhan fungsional
 
 | ID | Kebutuhan | Kriteria terima |
@@ -263,6 +289,8 @@ Tiap kebiasaan punya satu lencana, dihitung dari **streak terbaik** (8.3), jadi 
 | F-11 | Ekspor jadwal ke kalender | Setiap kebiasaan bisa diekspor sebagai berkas .ics dengan pengulangan sesuai hari yang dijadwalkan. |
 | F-12 | Ubah kebiasaan | Mengetuk nama kebiasaan di Hari ini membuka sheet Ubah. Nama, warna, ikon, hari, waktu, dan (untuk terukur) satuan, target, aturan target bisa diubah dan tersimpan di IndexedDB. Validasi sama dengan Tambah. Jenis tidak bisa diubah. |
 | F-13 | Arsip kebiasaan | Kebiasaan bisa diarsipkan dari sheet Ubah. Kebiasaan arsip tidak tampil di Hari ini dan Statistik, tetapi riwayatnya tersimpan. Di Pengaturan, pengguna bisa memulihkannya atau menghapusnya permanen. |
+| F-16 | Urutan kebiasaan (v1.3) | Ikon urut di atas daftar membuka menu lima mode dan "Atur urutan sendiri" (8.12). |
+| F-17 | Tampilan ringkas dan ikon (v1.3) | Ringkasan Statistik: cincin skor, tiga angka (Selesai, Streak, Total), batang tren, satu kalimat motivasi, dan satu lencana pencapaian terakhir. Kartu kebiasaan: chip level, bilah kemajuan tipis, satu baris angka, grafik, dan visual periode. Tombol Bagikan streak, Tutup, dan Batal berupa ikon. |
 | F-15 | Lencana level (v1.2) | Tiap kebiasaan punya level 1 sampai 5 menurut streak terbaik (8.11). Statistik menampilkan level, sisa hari ke level berikutnya, dan bilah kemajuan. Hari ini menampilkan medali kecil mulai level 2. Kartu Bagikan memakai hiasan sesuai level. |
 | F-14 | Wrapped (v1.1) | Di bulan Desember, kartu ajakan "Wrapped" tampil di Hari ini bila syarat data terpenuhi. Mengetuknya membuka cerita layar penuh sesuai 8.10. Tiap layar bisa diunduh sebagai PNG 1080 x 1920, dan layar terakhir bisa dibagikan. Di luar Desember tidak ada akses. Kartu di Pengaturan selalu bisa membukanya sepanjang Desember. |
 

@@ -16,6 +16,7 @@ export type Habit = {
   target?: number; // hanya untuk 'num', > 0
   targetType?: TargetType; // hanya untuk 'num'
   done: Record<string, DoneValue>; // kunci 'YYYY-MM-DD' tanggal lokal
+  order?: number; // urutan manual (kecil di atas). Kosong = ikut urutan data
   archivedAt?: string; // 'YYYY-MM-DD' saat diarsipkan. Kosong = aktif
 };
 

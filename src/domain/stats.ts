@@ -99,3 +99,36 @@ export function firstDoneDate(habits: Habit[]): Date | null {
   const k = firstDoneKey(habits);
   return k ? parseKey(k) : null;
 }
+
+export interface TrendBar {
+  label: string;
+  rate: number;
+  /** false bila tidak ada kebiasaan terjadwal pada interval ini */
+  has: boolean;
+}
+
+/**
+ * Tren skor semua kebiasaan untuk batang kecil di ringkasan.
+ * minggu dan bulan: satu batang per hari. tahun dan semua: satu batang per bulan.
+ */
+export function summaryTrend(habits: Habit[], period: Period, todayDate: Date): TrendBar[] {
+  const rateOf = (keys: string[]): TrendBar => {
+    let due = 0;
+    let hit = 0;
+    for (const h of habits) {
+      const s = periodStat(h, keys, todayDate);
+      due += s.due;
+      hit += s.hit;
+    }
+    return { label: '', rate: due ? Math.round((hit / due) * 100) : 0, has: due > 0 };
+  };
+  if (period === 'minggu' || period === 'bulan') {
+    return periodKeys(period, todayDate).map((k) => ({ ...rateOf([k]), label: k }));
+  }
+  const first = period === 'tahun' ? 0 : todayDate.getMonth() - 11;
+  const count = period === 'tahun' ? todayDate.getMonth() + 1 : 12;
+  return Array.from({ length: count }, (_, i) => {
+    const month = new Date(todayDate.getFullYear(), first + i, 1);
+    return { ...rateOf(monthKeys(month)), label: dkey(month) };
+  });
+}

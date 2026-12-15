@@ -50,6 +50,8 @@ function parseHabit(raw: unknown): Habit | null {
     habit.unit = typeof unit === 'string' ? unit.slice(0, UNIT_MAX) : '';
   }
 
+  if (typeof raw.order === 'number' && Number.isFinite(raw.order)) habit.order = raw.order;
+
   if (raw.archivedAt !== undefined) {
     if (typeof raw.archivedAt !== 'string' || !KEY_RE.test(raw.archivedAt)) return null;
     habit.archivedAt = raw.archivedAt;

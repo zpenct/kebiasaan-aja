@@ -1,6 +1,7 @@
 import { dkey, today } from '../domain/dates';
 import { pendingReminders } from '../domain/reminder';
 import { $ } from './dom';
+import { icon } from './icons';
 import { state } from './state';
 
 const KEY = 'reminderDismissed';
@@ -31,7 +32,7 @@ export function renderReminder(now: Date = new Date()): void {
   }
   box.innerHTML =
     `<div class="banner" role="status"><p>Belum dicentang hari ini: ${pending.length} kebiasaan.</p>` +
-    `<button class="link" type="button" data-dismiss-reminder>Tutup</button></div>`;
+    `<button class="icon-btn sm" type="button" data-dismiss-reminder aria-label="Tutup">${icon('close', 18)}</button></div>`;
 }
 
 export function initReminder(): void {

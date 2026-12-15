@@ -337,11 +337,27 @@ async function showEdit(): Promise<void> {
   await redraw();
 }
 
+/**
+ * PNG dari canvas secara sinkron. `toBlob` dijadwalkan di waktu senggang browser dan bisa tertunda
+ * beberapa detik saat halaman sibuk, jadi dipakai `toDataURL` yang langsung selesai.
+ */
+function canvasPng(c: HTMLCanvasElement): Blob | null {
+  try {
+    const url = c.toDataURL('image/png');
+    const bin = atob(url.slice(url.indexOf(',') + 1));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: 'image/png' });
+  } catch {
+    return null;
+  }
+}
+
 async function showResult(): Promise<void> {
   await redraw();
   const h = currentHabit();
   if (!h) return;
-  const blob = await new Promise<Blob | null>((res) => canvas().toBlob(res, 'image/png'));
+  const blob = canvasPng(canvas());
   if (!blob) {
     showError('Gambar kartu tidak bisa dibuat di perangkat ini.');
     return;
@@ -409,8 +425,13 @@ export function initShare(): void {
     try {
       await navigator.clipboard.writeText(captionFor(h));
       const b = $('#shareCopy');
-      b.textContent = 'Caption disalin';
-      setTimeout(() => (b.textContent = 'Salin caption'), 2000);
+      const label = b.querySelector('span')!;
+      label.textContent = 'Tersalin';
+      b.classList.add('done');
+      setTimeout(() => {
+        label.textContent = 'Salin';
+        b.classList.remove('done');
+      }, 2000);
     } catch {
       showError('Caption tidak bisa disalin di perangkat ini.');
     }

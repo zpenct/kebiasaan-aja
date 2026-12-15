@@ -37,15 +37,14 @@ const SHOTS: Shot[] = [
   },
   {
     name: '02-statistik',
-    ref: 'design/screens/02-statistik.png',
+    // Tidak lagi dibandingkan dengan prototipe: ringkasan dan kartu kebiasaan dirampingkan
+    // atas permintaan pemilik (PRD 8.12 dan F-16), jadi acuannya hasil implementasi.
+    ref: '',
+    own: 'tests/e2e/baseline/02-statistik.png',
     fullPage: true,
     prepare: async (p) => {
       await tab(p, 'stats');
     },
-    rows: async () => 'min',
-    tolerance: 0.05,
-    reason:
-      'baris lencana level di tiap kartu (PRD 8.11, menggeser isi ke bawah), total catatan memakai countDone (PRD 8.6), warna heatmap mengikuti warna kebiasaan, jarak 12 px antara kartu ringkasan dan kartu kebiasaan (prototipe tanpa jarak, atas permintaan pemilik)',
   },
   {
     name: '03-tambah',

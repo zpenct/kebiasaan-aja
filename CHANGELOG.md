@@ -1,5 +1,13 @@
 # Catatan rilis
 
+## 1.3.0
+
+- **Urutan:** ikon urut di Hari ini dan Statistik (Urutanku, Nama A–Z, Streak tertinggi, Skor tertinggi, Belum selesai dulu), pilihan diingat. "Atur urutan sendiri" dengan seret atau panah keyboard, tersimpan di data (`order`).
+- **Statistik lebih ringkas:** ringkasan jadi cincin skor, tiga angka, dan batang tren; kartu kebiasaan memakai chip level, bilah tipis, dan satu baris angka.
+- **Ikon:** Bagikan streak, Tutup, Batal, Unduh, Salin, dan Ubah lagi memakai ikon (nama aksesibel tetap).
+- **Gerak halus:** tekan, centang, sheet, menu, cincin, dan batang. Mati dengan `prefers-reduced-motion`.
+- Kartu Bagikan membuat PNG dengan `toDataURL` agar tidak tertunda saat browser sibuk.
+
 ## 1.2.0
 
 ### Lencana level

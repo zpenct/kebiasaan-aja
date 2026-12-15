@@ -49,12 +49,14 @@ test('Statistik menampilkan level dan sisa hari tiap kebiasaan', async ({ page }
   await load(page);
   await tab(page, 'stats');
   const cards = page.locator('.hcard');
-  for (let i = 0; i < LEVELS.length; i++) {
-    await expect(cards.nth(i).locator('.bdtext b')).toHaveText(LEVELS[i][2]);
+  const names = ['Pemula', 'Tunas', 'Pejuang', 'Mahir', 'Legenda'];
+  for (let i = 0; i < names.length; i++) {
+    await expect(cards.nth(i).locator('.bdchip')).toContainText(names[i]);
+    await expect(cards.nth(i).locator('.bdchip .sr-only')).toContainText(`(level ${i + 1})`);
   }
-  await expect(cards.nth(0).locator('.bdtext span')).toHaveText('4 hari lagi ke Tunas');
-  await expect(cards.nth(3).locator('.bdtext span')).toHaveText('34 hari lagi ke Legenda');
-  await expect(cards.nth(4).locator('.bdtext span')).toHaveText('Level tertinggi');
+  await expect(cards.nth(0).locator('.bdchip .sr-only')).toContainText('4 hari lagi ke Tunas');
+  await expect(cards.nth(3).locator('.bdchip .sr-only')).toContainText('34 hari lagi ke Legenda');
+  await expect(cards.nth(4).locator('.bdchip .sr-only')).toContainText('Level tertinggi');
 });
 
 test('Hari ini: medali kecil hanya mulai level 2', async ({ page }) => {

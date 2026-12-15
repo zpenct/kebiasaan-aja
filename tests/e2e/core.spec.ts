@@ -402,17 +402,15 @@ test.describe('Statistik', () => {
       '12 bulan',
     ]);
     await expect(page.locator('#periodTabs [aria-pressed="true"]')).toHaveText('Bulan');
-    const summary = page.locator('.summary-card');
+    const summary = page.locator('.sumc');
     await expect(summary.locator('.eyebrow')).toHaveText('Ringkasan bulan ini');
-    await expect(summary.locator('.bigline')).toHaveText('8dari 17 kesempatan selesai · 47%');
+    await expect(summary.locator('.ring b')).toHaveText('47%');
+    await expect(summary.locator('.sumc-nums')).toHaveText('8/17Selesai5Streak16Total');
     await expect(summary.locator('.motto')).toHaveText(
       'Awal yang bagus. Setiap centang tetap berarti.',
     );
-    await expect(summary.locator('.facts')).toContainText('Streak terpanjang saat ini (hari)');
-    await expect(summary.locator('.facts b').nth(0)).toHaveText('5');
-    await expect(summary.getByText('Perjalananmu dimulai 25 November 2026.')).toBeVisible();
     await expect(summary.locator('.badge.on')).toHaveText('10 catatan');
-    await expect(summary.locator('.badge:not(.on)')).toHaveText('Berikutnya: 50 catatan');
+    await expect(summary.locator('.spark span')).toHaveCount(7);
     await expect(page.locator('.hcard')).toHaveCount(3);
     await expect(page.locator('.hcard').first().locator('.heat span')).toHaveCount(31);
     await expect(page.locator('.hcard').first().locator('.kpi b')).toHaveText(['71%', '5', '5']);
@@ -514,7 +512,7 @@ test.describe('Pengingat dalam aplikasi', () => {
   test('banner muncul setelah waktu lewat, bisa ditutup per hari', async ({ page }) => {
     await openApp(page, new Date('2026-12-07T19:00:00+08:00'));
     const banner = page.locator('#reminder .banner');
-    await expect(banner).toHaveText('Belum dicentang hari ini: 2 kebiasaan.Tutup');
+    await expect(banner).toHaveText('Belum dicentang hari ini: 2 kebiasaan.');
     await row(page, 'Belajar 30 menit').locator('.check').click();
     await expect(banner).toContainText('Belum dicentang hari ini: 1 kebiasaan.');
     await banner.getByRole('button', { name: 'Tutup' }).click();

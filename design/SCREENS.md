@@ -50,6 +50,10 @@ Perilaku:
 - Banner pengingat (F-09, T5.1): bila ada kebiasaan yang waktunya sudah lewat dan belum dicentang, tampil kartu `.banner` (latar `--accent-soft`, border `--accent`, radius 14, padding 12px 14px) di atas strip hari: "Belum dicentang hari ini: {n} kebiasaan." dan tautan "Tutup" (teks `--ink`, bergaris bawah). "Tutup" menyembunyikannya sampai besok. Tanpa kebiasaan tertunda, area ini tidak ada dan tata letak sama dengan screenshot.
 - Kebiasaan yang diarsipkan tidak muncul di daftar, ringkasan, maupun strip.
 
+## Layar 1 (tambahan v1.3): bilah urutan
+
+Di atas daftar kebiasaan: teks mode di kiri, ikon urut di kanan (menu sama dengan Statistik, ditambah "Atur urutan sendiri"). Dalam mode atur urutan: "Seret untuk mengatur urutan" dan tombol "Selesai"; tiap baris menampilkan pegangan (`aria-label="Geser: {nama}. Panah atas atau bawah untuk memindahkan"`) menggantikan centang.
+
 ## Layar 2: Statistik
 
 Acuan: `screens/02-statistik.png`
@@ -76,6 +80,14 @@ Acuan: `screens/02-statistik.png`
    - Legenda: "Belum", "Selesai", "Libur".
 
 Teks motivasi, pencapaian, dan label dijelaskan di PRD bagian 8.
+
+### Versi 1.3 (menggantikan butir kartu di atas)
+
+Layar 2 tidak lagi dibandingkan dengan prototipe. Acuannya `tests/e2e/baseline/02-statistik.png`.
+
+- **Bilah urutan** di bawah chip periode: teks mode (12px muted, mis. "Urutanku") di kiri, ikon urut (`aria-label="Urutkan"`) di kanan. Hanya tampil bila ada 2 kebiasaan atau lebih. Menu: "Urutanku", "Nama A–Z", "Streak tertinggi", "Skor tertinggi", "Belum selesai dulu".
+- **Kartu ringkasan** (`.sumc`): eyebrow + lencana pencapaian terakhir; cincin skor 76px dengan persen; tiga angka "{hit}/{due} Selesai", "{n} Streak", "{n} Total"; batang tren (hari untuk Minggu dan Bulan, bulan untuk Tahun dan 12 bulan); motivasi 13px muted. Tidak ada lagi "Perjalananmu dimulai", "Berikutnya", dan kotak fakta.
+- **Kartu kebiasaan**: header berisi dot, judul, chip level (ikon + nama) dan ikon bagikan (`aria-label="Bagikan streak: {nama}"`); bilah kemajuan level 4px; satu baris angka "{n}% Skor", "{n} Streak", "{n} Total"; grafik, visual periode, legenda. Sisa hari ke level berikutnya hanya untuk pembaca layar.
 
 ## Layar 3: Tambah
 
@@ -154,7 +166,8 @@ Sheet menutupi layar. Tiga langkah:
    - Tombol ghost "Ganti foto", lalu tombol utama "Selesai".
 3. **Hasil**:
    - Gambar PNG ditampilkan (foto dengan overlay kartu streak sudah menyatu di gambar).
-   - Tombol ghost "Salin caption" (lebar penuh, di bawah baris tombol; berubah jadi "Caption disalin" selama 2 detik).
+   - Baris tombol: "Bagikan" (ikon share + teks), "Unduh" (ikon unduh, nama aksesibel "Unduh PNG"), dan "Salin" (ikon salin, nama aksesibel "Salin caption"; berubah jadi "Tersalin" selama 2 detik). "Ubah lagi" memakai ikon panah kembali.
+   - Header sheet: "Tutup" (di sheet Ubah: "Batal") berupa ikon X dengan nama aksesibel yang sama.
    - Teks: "Tahan gambar untuk menyimpan, lalu bagikan dari galeri."
    - Tepat di bawah gambar, baris tombol (`.row-actions`, gap 8px, lebar penuh): tombol utama "Bagikan" dan tombol ghost "Unduh PNG". Keduanya sama lebar.
    - Tombol ghost "Ubah lagi" kembali ke langkah Edit.
