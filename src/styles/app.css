@@ -389,6 +389,7 @@ button {
   min-height: 1em;
   margin: 0;
 }
+.hint.lazy:empty,
 .err.lazy:empty {
   display: none;
 }

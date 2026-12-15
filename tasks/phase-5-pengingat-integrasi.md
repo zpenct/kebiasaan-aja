@@ -40,7 +40,7 @@
 
 ## T5.6 Dokumentasi batasan di aplikasi
 
-- Kerjakan: di Pengaturan, tambahkan catatan singkat: "Pengingat muncul saat aplikasi dibuka. Untuk pengingat di luar aplikasi, ekspor jadwal ke kalender."
+- Kerjakan: di Pengaturan, tambahkan catatan singkat: "Pengingat muncul saat aplikasi dibuka. Agar HP berbunyi saat aplikasi tertutup, ekspor jadwal ke kalender lalu buka berkasnya."
 - Selesai jika: teks ada dan tidak mengklaim alarm atau notifikasi latar belakang.
 
 ## Checklist keluar fase

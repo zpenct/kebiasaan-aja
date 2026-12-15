@@ -55,3 +55,13 @@ describe('ics', () => {
     expect(habitToIcs(mk(), mon)).toMatch(/DTSTAMP:\d{8}T\d{6}Z/);
   });
 });
+
+describe('ics alarm', () => {
+  it('kebiasaan dengan waktu mendapat VALARM tepat waktu, tanpa waktu tidak', () => {
+    const a = habitToIcs(mk({ name: 'Belajar', time: '18:30' }), mon, now);
+    expect(a).toContain('BEGIN:VALARM\r\nACTION:DISPLAY\r\n');
+    expect(a).toContain('DESCRIPTION:Waktunya Belajar\r\n');
+    expect(a).toContain('TRIGGER:PT0M\r\n');
+    expect(habitToIcs(mk({ time: '' }), mon, now)).not.toContain('VALARM');
+  });
+});

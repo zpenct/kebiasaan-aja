@@ -68,6 +68,16 @@ function veventLines(h: Habit, todayDate: Date, now: Date): string[] {
     'DURATION:PT15M',
     `RRULE:FREQ=WEEKLY;BYDAY=${byday}`,
     `SUMMARY:${escapeText(h.name)}`,
+    // Alarm kalender tepat di waktu pengingat, hanya bila kebiasaan punya waktu pengingat.
+    ...(/^\d{2}:\d{2}$/.test(h.time)
+      ? [
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${escapeText(`Waktunya ${h.name}`)}`,
+          'TRIGGER:PT0M',
+          'END:VALARM',
+        ]
+      : []),
     'END:VEVENT',
   ];
 }

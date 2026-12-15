@@ -175,6 +175,8 @@ export function initSettings(): void {
       return;
     }
     msg.textContent = '';
+    $('#icsMsg').textContent =
+      'Berkas diunduh. Buka berkasnya, lalu pilih kalender. Alarm berbunyi di jam pengingat tiap kebiasaan; yang tanpa waktu dicatat pukul 07:00 tanpa alarm.';
     const blob = new Blob([habitsToIcs(habits, today())], { type: 'text/calendar;charset=utf-8' });
     downloadBlob(blob, 'kebiasaan-harian.ics');
   });

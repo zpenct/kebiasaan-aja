@@ -6,6 +6,7 @@
 - **Statistik lebih ringkas:** ringkasan jadi cincin skor, tiga angka, dan batang tren; kartu kebiasaan memakai chip level, bilah tipis, dan satu baris angka.
 - **Ikon:** Bagikan streak, Tutup, Batal, Unduh, Salin, dan Ubah lagi memakai ikon (nama aksesibel tetap).
 - **Gerak halus:** tekan, centang, sheet, menu, cincin, dan batang. Mati dengan `prefers-reduced-motion`.
+- **Pengingat lewat kalender:** berkas .ics kini memuat alarm (VALARM) tepat di waktu pengingat, dan catatan di Pengaturan menjelaskan caranya. Kartu Bagikan dirapikan (teks lebih kecil, scrim lebih terang, aura level 4 dan 5).
 - Kartu Bagikan membuat PNG dengan `toDataURL` agar tidak tertunda saat browser sibuk.
 
 ## 1.2.0
