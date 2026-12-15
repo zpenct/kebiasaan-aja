@@ -9,7 +9,7 @@ Paket ini berisi PRD, desain, dan task untuk membangun aplikasi PWA Kebiasaan Ha
 3. `design/SCREENS.md`: spesifikasi per layar dengan teks lengkap.
 4. `design/screens/`: screenshot acuan pixel-perfect (390 px, 2x).
 5. `design/reference/index.html`: prototipe final. Sumber untuk markup, SVG ikon, dan perilaku.
-6. `tasks/`: kerjakan berurutan, fase 0 sampai 6. Fase 7 untuk Wrapped (v1.1).
+6. `tasks/`: kerjakan berurutan, fase 0 sampai 6. Fase 7 untuk Wrapped (v1.1), fase 8 untuk lencana level (v1.2).
 
 ## Aturan untuk agent
 
@@ -85,6 +85,7 @@ kebiasaan-harian/
     phase-5-pengingat-integrasi.md
     phase-6-qa-rilis.md
     phase-7-wrapped.md
+    phase-8-lencana.md
 ```
 
 ## Catatan

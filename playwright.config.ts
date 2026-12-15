@@ -12,6 +12,9 @@ export default defineConfig({
     locale: 'id-ID',
     timezoneId: 'Asia/Makassar',
     trace: 'retain-on-failure',
+    // Opsional: PW_CHANNEL=chrome memakai Chrome terpasang bila Chromium Playwright belum diunduh.
+    // Jangan memperbarui acuan visual dengan cara ini: rendernya sedikit beda.
+    ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
   },
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',

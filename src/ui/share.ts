@@ -1,9 +1,12 @@
+import { badgeFor } from '../domain/badge';
+import { streakCaption } from '../domain/caption';
 import { ICON_PATH } from '../domain/constants';
 import { addDays, dkey, parseKey, today } from '../domain/dates';
 import { activeHabits, countDone, isDone } from '../domain/habit';
 import { periodStat } from '../domain/stats';
 import { bestStreak, streak } from '../domain/streak';
 import type { Habit, IconKey } from '../domain/types';
+import { drawBadgeOverlay } from './badge-card';
 import { $, bindEscape, downloadBlob, esc } from './dom';
 import { showError } from './notify';
 import { state } from './state';
@@ -205,6 +208,15 @@ export function drawCard(
     M,
     H - 44,
   );
+
+  // Lencana level (level 1 = kartu apa adanya)
+  drawBadgeOverlay(
+    ctx,
+    badgeFor(bestStreak(habit, todayDate)),
+    { style, ink: c.ink, soft: c.soft },
+    { ui: FONT_UI, display: FONT_DISPLAY },
+    { W, H, M },
+  );
 }
 
 /** Nama berkas: hanya huruf, angka, dan tanda "-". */
@@ -343,6 +355,10 @@ async function showResult(): Promise<void> {
   showStep('Result');
 }
 
+function captionFor(h: Habit): string {
+  return streakCaption(h.name, streak(h, today()), location.origin);
+}
+
 export function initShare(): void {
   $('#shareClose').addEventListener('click', closeShare);
   bindEscape(() => !sheet().hidden, closeShare);
@@ -387,11 +403,27 @@ export function initShare(): void {
   $('#shareDownload').addEventListener('click', () => {
     if (resultFile) downloadBlob(resultFile, resultFile.name);
   });
+  $('#shareCopy').addEventListener('click', async () => {
+    const h = currentHabit();
+    if (!h) return;
+    try {
+      await navigator.clipboard.writeText(captionFor(h));
+      const b = $('#shareCopy');
+      b.textContent = 'Caption disalin';
+      setTimeout(() => (b.textContent = 'Salin caption'), 2000);
+    } catch {
+      showError('Caption tidak bisa disalin di perangkat ini.');
+    }
+  });
   $('#shareNative').addEventListener('click', async () => {
     const h = currentHabit();
     if (!resultFile || !h) return;
     try {
-      await navigator.share({ files: [resultFile], title: `Streak ${h.name}` });
+      await navigator.share({
+        files: [resultFile],
+        title: `Streak ${h.name}`,
+        text: captionFor(h),
+      });
     } catch (e) {
       if (!(e instanceof DOMException && e.name === 'AbortError')) {
         showError('Gagal membagikan. Coba unduh gambarnya.');

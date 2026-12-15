@@ -230,6 +230,60 @@ button {
   font-weight: var(--fw-semibold);
   overflow-wrap: anywhere;
 }
+.row .name .bd-mini {
+  display: inline-block;
+  margin-left: var(--sp-6);
+  vertical-align: -3px;
+}
+.bd-ico {
+  flex: none;
+}
+.bdrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-10);
+  margin-bottom: var(--sp-12);
+}
+.bdtext {
+  flex: 1;
+  min-width: 0;
+}
+.bdtext b {
+  display: block;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
+}
+.bdtext > span {
+  display: block;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.bdbar {
+  height: var(--sp-4);
+  margin-top: var(--sp-6);
+  border-radius: var(--r-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.bdbar i {
+  display: block;
+  height: 100%;
+  width: var(--p, 0%);
+  border-radius: var(--r-pill);
+  background: var(--bd-1);
+}
+.bdrow[data-level='2'] .bdbar i {
+  background: var(--bd-2);
+}
+.bdrow[data-level='3'] .bdbar i {
+  background: var(--bd-3);
+}
+.bdrow[data-level='4'] .bdbar i {
+  background: var(--bd-4);
+}
+.bdrow[data-level='5'] .bdbar i {
+  background: var(--bd-5);
+}
 .row .meta {
   display: block;
   font-size: var(--fs-12);

@@ -1,9 +1,11 @@
 import { DAY_LABELS } from '../domain/constants';
 import { addDays, dkey, today } from '../domain/dates';
 import { activeHabits, isDone, isDue } from '../domain/habit';
-import { streak } from '../domain/streak';
+import { badgeFor } from '../domain/badge';
+import { bestStreak, streak } from '../domain/streak';
 import type { Habit } from '../domain/types';
 import { persistHabit } from './actions';
+import { badgeSvg } from './badge-art';
 import { $, CHECK_SVG, esc, restoreFocus } from './dom';
 import { openEdit } from './edit';
 import { refresh } from './router';
@@ -62,11 +64,16 @@ function renderRow(h: Habit): string {
         `aria-label="${checked ? 'Batalkan' : 'Tandai selesai'}: ${name}">${checked ? CHECK_SVG : ''}</button>`;
     }
   }
+  const badge = badgeFor(bestStreak(h, today()));
+  const mini =
+    badge.level >= 2
+      ? `<span class="bd-mini">${badgeSvg(badge.level, 16)}<span class="sr-only"> (level ${badge.name})</span></span>`
+      : '';
   return (
     `<li class="row${scheduled ? '' : ' off'}" style="--c:${h.color}">` +
     `<span class="tick" aria-hidden="true"></span>` +
     `<button class="row-info" type="button" data-edit="${h.id}">` +
-    `<span class="sr-only">Ubah kebiasaan: </span><span class="name">${name}</span><span class="meta">${metaText(h, scheduled)}</span></button>` +
+    `<span class="sr-only">Ubah kebiasaan: </span><span class="name">${name}${mini}</span><span class="meta">${metaText(h, scheduled)}</span></button>` +
     `${control}</li>`
   );
 }

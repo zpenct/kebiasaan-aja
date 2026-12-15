@@ -11,9 +11,11 @@ import {
   reachedMilestones,
   totalDone,
 } from '../domain/stats';
-import { streak } from '../domain/streak';
+import { badgeFor } from '../domain/badge';
+import { bestStreak, streak } from '../domain/streak';
 import type { Habit, Period } from '../domain/types';
 import { $, esc } from './dom';
+import { badgeSvg } from './badge-art';
 import { openShare } from './share';
 import { state } from './state';
 
@@ -98,6 +100,16 @@ function monthBars(h: Habit, t: Date): string {
   return `<div class="months" role="img" aria-label="Skor per bulan untuk ${esc(h.name)}: ${parts.join(', ')}">${bars}</div>`;
 }
 
+function badgeRow(h: Habit, t: Date): string {
+  const b = badgeFor(bestStreak(h, t));
+  const sub = b.next ? `${b.sisa} hari lagi ke ${b.next.name}` : 'Level tertinggi';
+  return (
+    `<div class="bdrow" data-level="${b.level}">${badgeSvg(b.level, 32)}` +
+    `<div class="bdtext"><b>Level ${b.level} · ${b.name}</b><span>${sub}</span>` +
+    `<div class="bdbar" style="--p:${b.pct}%" aria-hidden="true"><i></i></div></div></div>`
+  );
+}
+
 function habitCard(h: Habit, keys: string[], t: Date): string {
   const s = periodStat(h, keys, t);
   const isNum = h.type === 'num';
@@ -114,7 +126,7 @@ function habitCard(h: Habit, keys: string[], t: Date): string {
     `<article class="card hcard" style="--c:${h.color}">` +
     `<div class="hhead"><i aria-hidden="true"></i><h2>${esc(h.name)}</h2>` +
     `<button class="ghost-sm" type="button" data-share="${h.id}" aria-label="Bagikan streak: ${esc(h.name)}">Bagikan streak</button></div>` +
-    `<div class="kpis"><div class="kpi"><b>${s.rate}%</b><span>Skor periode</span></div>` +
+    `${badgeRow(h, t)}<div class="kpis"><div class="kpi"><b>${s.rate}%</b><span>Skor periode</span></div>` +
     `<div class="kpi"><b>${streak(h, t)}</b><span>Streak (hari)</span></div>${totalKpi}</div>` +
     `${renderLineChart(h, keys, t)}${visual}` +
     `<div class="legend"><span></span> Belum <span class="on"></span> Selesai <span class="skip"></span> Libur</div>` +

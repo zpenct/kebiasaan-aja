@@ -1,5 +1,19 @@
 # Catatan rilis
 
+## 1.2.0
+
+### Lencana level
+
+Aturan lengkap ada di `PRD.md` 8.11.
+
+- Lima level per kebiasaan menurut streak terbaik: Pemula (0), Tunas (7), Pejuang (21), Mahir (66), Legenda (100). Level tidak turun bila streak putus.
+- Statistik menampilkan level, sisa hari ke level berikutnya, dan bilah kemajuan. Hari ini menampilkan medali kecil mulai level 2.
+- Kartu Bagikan berhias sesuai level: level 1 seperti biasa, lalu bingkai, medali, dan kilau yang makin mewah sampai bingkai holografik di Legenda.
+
+### Bagikan
+
+- Caption bawaan yang ikut terkirim lewat Web Share, dan tombol "Salin caption".
+
 ## 1.1.0 (Desember 2026)
 
 ### Wrapped

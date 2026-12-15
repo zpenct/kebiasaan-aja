@@ -154,6 +154,7 @@ Sheet menutupi layar. Tiga langkah:
    - Tombol ghost "Ganti foto", lalu tombol utama "Selesai".
 3. **Hasil**:
    - Gambar PNG ditampilkan (foto dengan overlay kartu streak sudah menyatu di gambar).
+   - Tombol ghost "Salin caption" (lebar penuh, di bawah baris tombol; berubah jadi "Caption disalin" selama 2 detik).
    - Teks: "Tahan gambar untuk menyimpan, lalu bagikan dari galeri."
    - Tepat di bawah gambar, baris tombol (`.row-actions`, gap 8px, lebar penuh): tombol utama "Bagikan" dan tombol ghost "Unduh PNG". Keduanya sama lebar.
    - Tombol ghost "Ubah lagi" kembali ke langkah Edit.
@@ -162,10 +163,23 @@ Perilaku tombol (tugas fase 4):
 
 - "Unduh PNG" selalu tampil dan menyimpan berkas `streak-{nama}.png`.
 - "Bagikan" memakai Web Share dengan berkas PNG dan hanya tampil bila `navigator.canShare({ files })` true. Bila tidak didukung, "Unduh PNG" mengisi lebar penuh.
+- Caption bawaan (dikirim sebagai `text` di Web Share dan disalin oleh "Salin caption"), dengan `{nama}`, `{n}` = streak saat ini, `{url}` = `location.origin`:
+  - Streak 2 hari atau lebih: "✨ Akhirnya {n} hari konsisten {nama}. Tiap centang kecil ternyata ada gunanya 💪"
+  - Streak 0 atau 1: "🌱 Mulai {nama} dari hari ini. Satu centang kecil dulu, yang penting jalan 💪"
+  - Baris kosong, lalu penutup: "🙌 Kalau kamu juga lagi bangun kebiasaan, coba Kebiasaan Harian. Ringan, rapi, dan privat: {url}"
+  - Gagal menyalin: "Caption tidak bisa disalin di perangkat ini."
+- Hiasan kartu mengikuti level lencana kebiasaan (PRD 8.11, DESIGN-SYSTEM 10.1). Level 1 tidak menambah apa pun.
 - Bila pengguna menutup lembar bagikan sistem (`AbortError`), tidak ada pesan error.
 - Screenshot `screens/05-bagikan-edit.png` hanya menunjukkan langkah Edit, jadi tidak terpengaruh.
 
 Header sheet: tombol "Tutup" di kiri, judul "Bagikan streak" di tengah, placeholder 52px di kanan.
+
+### Lencana level (v1.2)
+
+Acuan teks untuk layar 1 dan 2. Belum ada screenshot acuan dari prototipe.
+
+- **Statistik**, di tiap kartu kebiasaan, di bawah baris judul: medali, "Level {n} · {Nama}", dan "{sisa} hari lagi ke {NamaBerikut}" (atau "Level tertinggi" di level 5), disusul bilah kemajuan.
+- **Hari ini**: medali kecil di akhir nama kebiasaan, hanya level 2 ke atas. Teks meta tidak berubah.
 
 ## Layar 6: Ubah kebiasaan (sheet)
 

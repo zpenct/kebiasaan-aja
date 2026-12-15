@@ -43,9 +43,9 @@ const SHOTS: Shot[] = [
       await tab(p, 'stats');
     },
     rows: async () => 'min',
-    tolerance: 0.04,
+    tolerance: 0.05,
     reason:
-      'total catatan memakai countDone (PRD 8.6), warna heatmap mengikuti warna kebiasaan, jarak 12 px antara kartu ringkasan dan kartu kebiasaan (prototipe tanpa jarak, atas permintaan pemilik)',
+      'baris lencana level di tiap kartu (PRD 8.11, menggeser isi ke bawah), total catatan memakai countDone (PRD 8.6), warna heatmap mengikuti warna kebiasaan, jarak 12 px antara kartu ringkasan dan kartu kebiasaan (prototipe tanpa jarak, atas permintaan pemilik)',
   },
   {
     name: '03-tambah',

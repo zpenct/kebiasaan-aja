@@ -350,6 +350,28 @@ Catatan implementasi:
 - Gunakan `ctx.letterSpacing` hanya jika didukung (`'letterSpacing' in ctx`).
 - Ekspor: `canvas.toBlob('image/png')`.
 
+### 10.1 Hiasan lencana di kartu (v1.2)
+
+Digambar paling akhir di atas kartu. Warna dari token `--bd-1` sampai `--bd-5` dan `--wr-c1` sampai `--wr-c6` (dibaca lewat `getComputedStyle`). Medali di kanan bawah: pusat (W-M-70, 1225), radius 70. Teks "LEVEL N" (Inter 600 26px, letter-spacing 4px, soft) dan nama level (Manrope 700 48px, ink) rata kanan di kiri medali.
+
+| Level | Hiasan |
+| --- | --- |
+| 1 Pemula | Tidak ada. Kartu apa adanya. |
+| 2 Tunas | Bingkai 4px di inset 26 (`--bd-2`), medali cincin tipis dengan simbol tunas. |
+| 3 Pejuang | Bingkai ganda (6px di inset 24 dan 2px di inset 44, `--bd-3`), medali cincin tebal dengan simbol perisai. |
+| 4 Mahir | Bingkai emas bergradasi 8px dengan cahaya, bingkai dalam tipis, 10 kilau, medali bercahaya dengan simbol bintang. |
+| 5 Legenda | Bingkai holografik (gradasi `--wr-c1` sampai `--wr-c6`) 10px dengan cahaya, dua bingkai dalam, 22 kilau warna-warni, sinar di belakang medali, medali holografik dengan simbol mahkota. |
+
+Posisi kilau tetap (bukan acak) supaya gambar selalu sama.
+
+### 7.20 Lencana level (v1.2)
+
+Token: `--bd-1` `#8C9A92` (Pemula), `--bd-2` `#6FC29A` (Tunas), `--bd-3` `#7AA7F0` (Pejuang), `--bd-4` `#F0C05A` (Mahir), `--bd-5` `#C68BF0` (Legenda). Sama di mode terang dan gelap.
+
+- Medali: lingkaran 1.5px dengan simbol di tengah (kotak 24 x 24, jalur di `src/ui/badge-art.ts`, dipakai juga oleh canvas). Ikon, bukan teks, jadi tidak diuji kontras teks.
+- Baris lencana di kartu Statistik (`.bdrow`): di bawah header kartu. Medali 32px, teks "Level N · Nama" 13px semibold, di bawahnya 12px muted "N hari lagi ke Nama" atau "Level tertinggi", lalu bilah 4px (trek `--line`, isi warna level).
+- Medali kecil di Hari ini (`.bd-mini`): 16px, setelah nama kebiasaan, hanya level 2 ke atas. Teks tersembunyi untuk pembaca layar: "(level Nama)".
+
 ## 11. Teks dan bahasa
 
 - Bahasa: Indonesia. Format tanggal `id-ID`. Tanggal panjang: "Senin, 7 Desember".

@@ -70,6 +70,11 @@ Ukuran keberhasilan:
 
 - Wrapped tahunan, hanya terbuka di bulan Desember: cerita bergaya story dengan gerak, dengan kartu 1080 x 1920 yang bisa diunduh dan dibagikan (F-14, bagian 8.10).
 
+### 6.1b Masuk di versi 1.2
+
+- Lencana level per kebiasaan, naik menurut streak terbaik, tampil di Statistik dan Hari ini, dan menjadi hiasan kartu Bagikan (F-15, bagian 8.11).
+- Caption bawaan saat Bagikan streak, dan tombol "Salin caption" (F-07).
+
 ### 6.2 Tidak masuk
 
 - Akun, sinkronisasi cloud, dan berbagi antar pengguna.
@@ -225,6 +230,22 @@ Ringkasan setahun, dihitung dari semua kebiasaan, termasuk yang diarsipkan (seja
 
 **Gerak.** Layar cerita bergerak (hitung naik, cincin, batang tumbuh). Bila pengguna memilih `prefers-reduced-motion`, semua gerak dimatikan dan cerita tidak maju otomatis. Cerita bisa dijeda.
 
+### 8.11 Lencana level (v1.2)
+
+Tiap kebiasaan punya satu lencana, dihitung dari **streak terbaik** (8.3), jadi level tidak turun bila streak putus. Kebiasaan yang diarsipkan tetap menyimpan levelnya.
+
+| Level | Nama | Streak terbaik minimal |
+| --- | --- | --- |
+| 1 | Pemula | 0 |
+| 2 | Tunas | 7 |
+| 3 | Pejuang | 21 |
+| 4 | Mahir | 66 |
+| 5 | Legenda | 100 |
+
+- Sisa hari menuju level berikutnya = ambang level berikutnya dikurangi streak terbaik. Level 5 tidak punya level berikutnya.
+- Kartu Bagikan level 1 tampil seperti kartu biasa. Level 2 sampai 5 menambah bingkai, medali, dan kilau yang makin mewah (`design/DESIGN-SYSTEM.md` 10.1).
+- Tidak ada perbandingan dengan pengguna lain dan tidak ada data yang keluar dari perangkat.
+
 ## 9. Kebutuhan fungsional
 
 | ID | Kebutuhan | Kriteria terima |
@@ -242,6 +263,7 @@ Ringkasan setahun, dihitung dari semua kebiasaan, termasuk yang diarsipkan (seja
 | F-11 | Ekspor jadwal ke kalender | Setiap kebiasaan bisa diekspor sebagai berkas .ics dengan pengulangan sesuai hari yang dijadwalkan. |
 | F-12 | Ubah kebiasaan | Mengetuk nama kebiasaan di Hari ini membuka sheet Ubah. Nama, warna, ikon, hari, waktu, dan (untuk terukur) satuan, target, aturan target bisa diubah dan tersimpan di IndexedDB. Validasi sama dengan Tambah. Jenis tidak bisa diubah. |
 | F-13 | Arsip kebiasaan | Kebiasaan bisa diarsipkan dari sheet Ubah. Kebiasaan arsip tidak tampil di Hari ini dan Statistik, tetapi riwayatnya tersimpan. Di Pengaturan, pengguna bisa memulihkannya atau menghapusnya permanen. |
+| F-15 | Lencana level (v1.2) | Tiap kebiasaan punya level 1 sampai 5 menurut streak terbaik (8.11). Statistik menampilkan level, sisa hari ke level berikutnya, dan bilah kemajuan. Hari ini menampilkan medali kecil mulai level 2. Kartu Bagikan memakai hiasan sesuai level. |
 | F-14 | Wrapped (v1.1) | Di bulan Desember, kartu ajakan "Wrapped" tampil di Hari ini bila syarat data terpenuhi. Mengetuknya membuka cerita layar penuh sesuai 8.10. Tiap layar bisa diunduh sebagai PNG 1080 x 1920, dan layar terakhir bisa dibagikan. Di luar Desember tidak ada akses. Kartu di Pengaturan selalu bisa membukanya sepanjang Desember. |
 
 ## 10. Kebutuhan non-fungsional
@@ -320,6 +342,8 @@ kebiasaan-harian/
       share.ts          # sheet bagikan dan drawCard
       reminder.ts       # F-09 dan F-11
       wrapped.ts        # cerita Wrapped, kartu ajakan, dan unduhan (F-14)
+      badge-art.ts      # simbol dan medali lencana (F-15)
+      badge-card.ts     # hiasan lencana di kartu Bagikan (F-15)
   tests/
     unit/
     e2e/

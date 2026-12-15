@@ -105,6 +105,12 @@
   --wr-c6: #5fd0d0;
   --wr-dur-slide: 6s; /* lama satu layar cerita */
   --wr-dur-in: 0.8s; /* masuknya elemen */
+  /* Lencana level (v1.2). Warna medali, sama di terang dan gelap. */
+  --bd-1: #8c9a92; /* Pemula */
+  --bd-2: #6fc29a; /* Tunas */
+  --bd-3: #7aa7f0; /* Pejuang */
+  --bd-4: #f0c05a; /* Mahir */
+  --bd-5: #c68bf0; /* Legenda */
 }
 
 @media (prefers-color-scheme: dark) {
