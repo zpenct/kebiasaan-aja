@@ -35,42 +35,31 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
   ctx.closePath();
 }
 
-function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(x, y - r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.quadraticCurveTo(x, y, x, y + r);
-  ctx.quadraticCurveTo(x, y, x - r, y);
-  ctx.quadraticCurveTo(x, y, x, y - r);
-  ctx.fill();
+/** Aura: kabut warna lembut dari empat sudut kartu ke tengah, tanpa menyentuh isi kartu. */
+function aura(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  colors: string[],
+  alpha: number,
+) {
+  const corners: [number, number][] = [
+    [0, 0],
+    [W, 0],
+    [W, H],
+    [0, H],
+  ];
+  ctx.save();
+  corners.forEach(([x, y], i) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 520);
+    g.addColorStop(0, colors[(i * 2) % colors.length]);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  });
+  ctx.restore();
 }
-
-// Posisi tetap (bukan acak) agar gambar selalu sama. Semuanya di pita tepi kartu.
-const SPARKLES: [number, number, number][] = [
-  [62, 70, 14],
-  [1018, 236, 10],
-  [44, 420, 9],
-  [1036, 560, 13],
-  [58, 760, 11],
-  [1028, 900, 9],
-  [40, 1010, 14],
-  [1040, 1100, 10],
-  [70, 1296, 12],
-  [520, 40, 9],
-  [300, 1308, 10],
-  [760, 1300, 8],
-  [180, 44, 8],
-  [860, 48, 11],
-  [36, 230, 8],
-  [1044, 380, 8],
-  [48, 600, 10],
-  [1030, 720, 8],
-  [56, 900, 8],
-  [1038, 1230, 9],
-  [420, 1316, 8],
-  [650, 36, 8],
-];
 
 function holoGradient(
   ctx: CanvasRenderingContext2D,
@@ -114,54 +103,28 @@ export function drawBadgeOverlay(
     outer(44, 2, color, 0.5);
   }
   if (b.level === 4) {
-    const g = holoGradient(ctx, 0, 0, W, H, gold);
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 30;
-    outer(24, 8, g);
-    ctx.shadowBlur = 0;
-    outer(46, 2, g, 0.7);
+    aura(ctx, W, H, [color, '#fff3c4', color], 0.3);
+    outer(30, 3, holoGradient(ctx, 0, 0, W, H, gold), 0.9);
   }
   if (b.level === 5) {
-    const g = holoGradient(ctx, 0, 0, W, H, holo);
-    ctx.shadowColor = holo[3];
-    ctx.shadowBlur = 40;
-    outer(22, 10, g);
-    ctx.shadowBlur = 0;
-    outer(46, 3, g, 0.75);
-    outer(60, 1.5, g, 0.45);
-  }
-
-  // 2. Kilau di tepi
-  if (b.level >= 4) {
-    const n = b.level === 5 ? SPARKLES.length : 10;
-    SPARKLES.slice(0, n).forEach(([x, y, r], i) => {
-      sparkle(ctx, x, y, r, b.level === 5 ? holo[i % holo.length] : '#fff3c4');
-    });
+    // Aura holografis lembut di tepi kartu, satu bingkai tipis; tanpa kilau agar lapang.
+    aura(ctx, W, H, holo, 0.36);
+    outer(30, 3, holoGradient(ctx, 0, 0, W, H, holo), 0.95);
   }
 
   // 3. Medali di kanan bawah
-  const cx = W - M - 70;
-  const cy = 1225;
-  const R = 70;
-  if (b.level === 5) {
-    // sinar di belakang medali
-    ctx.save();
-    ctx.translate(cx, cy);
-    for (let i = 0; i < 16; i++) {
-      ctx.rotate((Math.PI * 2) / 16);
-      const g = ctx.createLinearGradient(0, 0, 0, -190);
-      g.addColorStop(0, holo[i % holo.length]);
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.globalAlpha = 0.55;
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(-9, -R);
-      ctx.lineTo(0, -190);
-      ctx.lineTo(9, -R);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
+  const cx = W - M - 58;
+  const cy = 1218;
+  const R = 58;
+  if (b.level >= 4) {
+    // Halo lembut di belakang medali
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 2.4);
+    halo.addColorStop(0, b.level === 5 ? holo[3] : color);
+    halo.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = halo;
+    ctx.fillRect(cx - R * 2.4, cy - R * 2.4, R * 4.8, R * 4.8);
+    ctx.globalAlpha = 1;
   }
   ctx.fillStyle = ink.style === 'gelap' ? 'rgba(8,11,10,0.78)' : 'rgba(255,255,255,0.9)';
   ctx.beginPath();
@@ -175,9 +138,9 @@ export function drawBadgeOverlay(
         : color;
   if (b.level >= 4) {
     ctx.shadowColor = b.level === 5 ? holo[3] : color;
-    ctx.shadowBlur = 26;
+    ctx.shadowBlur = 16;
   }
-  ctx.lineWidth = b.level >= 4 ? 9 : b.level === 3 ? 7 : 5;
+  ctx.lineWidth = b.level >= 4 ? 7 : b.level === 3 ? 6 : 5;
   ctx.strokeStyle = ringFill;
   ctx.beginPath();
   ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
@@ -194,8 +157,8 @@ export function drawBadgeOverlay(
   // simbol
   const sym = BADGE_SYMBOL[b.level];
   ctx.save();
-  ctx.translate(cx - 36, cy - 36);
-  ctx.scale(3, 3);
+  ctx.translate(cx - 28.8, cy - 28.8);
+  ctx.scale(2.4, 2.4);
   const p = new Path2D(sym.d);
   if (sym.fill) {
     ctx.fillStyle = ringFill;
@@ -210,16 +173,16 @@ export function drawBadgeOverlay(
   ctx.restore();
 
   // 4. Teks level di kiri medali
-  const tx = cx - R - 26;
+  const tx = cx - R - 22;
   ctx.textAlign = 'right';
   ctx.fillStyle = ink.soft;
-  ctx.font = `600 26px ${fonts.ui}`;
+  ctx.font = `600 22px ${fonts.ui}`;
   if ('letterSpacing' in ctx) ctx.letterSpacing = '4px';
-  ctx.fillText(`LEVEL ${b.level}`, tx, cy - 8);
+  ctx.fillText(`LEVEL ${b.level}`, tx, cy - 6);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   ctx.fillStyle = ink.ink;
-  ctx.font = `700 48px ${fonts.display}`;
-  ctx.fillText(b.name, tx, cy + 44);
+  ctx.font = `700 38px ${fonts.display}`;
+  ctx.fillText(b.name, tx, cy + 32);
   ctx.textAlign = 'left';
 
   ctx.restore();

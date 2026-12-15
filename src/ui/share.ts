@@ -26,9 +26,9 @@ const CARD = {
     soft: 'rgba(255,255,255,0.66)',
     empty: 'rgba(255,255,255,0.14)',
     scrim: [
-      [0, 'rgba(8,11,10,0.62)'],
-      [0.4, 'rgba(8,11,10,0.66)'],
-      [1, 'rgba(8,11,10,0.94)'],
+      [0, 'rgba(8,11,10,0.38)'],
+      [0.4, 'rgba(8,11,10,0.44)'],
+      [1, 'rgba(8,11,10,0.76)'],
     ],
   },
   terang: {
@@ -121,8 +121,8 @@ export function drawCard(
 
   // Label nama kebiasaan dan kotak ikon
   ctx.fillStyle = accent;
-  ctx.font = `600 34px ${FONT_UI}`;
-  if (hasSpacing) ctx.letterSpacing = '5px';
+  ctx.font = `600 28px ${FONT_UI}`;
+  if (hasSpacing) ctx.letterSpacing = '4px';
   ctx.fillText(fit(ctx, habit.name.toUpperCase(), W - 2 * M - 130), M, 170);
   if (hasSpacing) ctx.letterSpacing = '0px';
   roundRect(ctx, W - M - 104, 84, 104, 104, 30);
@@ -133,10 +133,10 @@ export function drawCard(
   // Judul dan tanggal
   const cur = streak(habit, todayDate);
   ctx.fillStyle = c.ink;
-  ctx.font = `700 92px ${FONT_DISPLAY}`;
+  ctx.font = `700 80px ${FONT_DISPLAY}`;
   ctx.fillText(fit(ctx, cur > 0 ? `Streak ${cur} hari` : 'Mulai lagi hari ini', W - 2 * M), M, 300);
   ctx.fillStyle = c.soft;
-  ctx.font = `400 36px ${FONT_UI}`;
+  ctx.font = `400 30px ${FONT_UI}`;
   ctx.fillText(
     todayDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
     M,
@@ -164,18 +164,25 @@ export function drawCard(
     d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
   const ly = gridY + 7 * gy;
   ctx.fillStyle = c.soft;
-  ctx.font = `400 30px ${FONT_UI}`;
-  ctx.fillText(`${short(colStart)} – ${short(todayDate)}`, M, ly + 40);
+  ctx.font = `400 26px ${FONT_UI}`;
+  ctx.fillText(`${short(colStart)} – ${short(todayDate)}`, M, ly + 38);
+  // Legenda disusun dari kanan ke kiri dengan lebar teks terukur, supaya tidak saling tindih.
+  const gap = 14;
+  const sw = 24;
+  const between = 32;
+  let lx = W - M;
   ctx.textAlign = 'right';
-  ctx.fillText('Belum', W - M - 230, ly + 40);
-  ctx.fillStyle = c.empty;
-  roundRect(ctx, W - M - 210, ly + 16, 28, 28, 7);
-  ctx.fill();
-  ctx.fillStyle = accent;
-  roundRect(ctx, W - M - 90, ly + 16, 28, 28, 7);
-  ctx.fill();
-  ctx.fillStyle = c.soft;
-  ctx.fillText('Selesai', W - M, ly + 40);
+  const legend = (label: string, fill: string): void => {
+    ctx.fillStyle = c.soft;
+    ctx.fillText(label, lx, ly + 38);
+    lx -= ctx.measureText(label).width + gap + sw;
+    ctx.fillStyle = fill;
+    roundRect(ctx, lx, ly + 16, sw, sw, 6);
+    ctx.fill();
+    lx -= between;
+  };
+  legend('Selesai', accent);
+  legend('Belum', c.empty);
   ctx.textAlign = 'left';
 
   // Statistik 2x2
@@ -185,24 +192,24 @@ export function drawCard(
   const rate = periodStat(habit, last30, todayDate).rate;
   const stat = (x: number, y: number, label: string, value: string): void => {
     ctx.fillStyle = c.soft;
-    ctx.font = `400 32px ${FONT_UI}`;
+    ctx.font = `400 26px ${FONT_UI}`;
     ctx.fillText(label, x, y);
     ctx.fillStyle = c.ink;
-    ctx.font = `700 96px ${FONT_DISPLAY}`;
-    ctx.fillText(value, x, y + 92);
+    ctx.font = `700 68px ${FONT_DISPLAY}`;
+    ctx.fillText(value, x, y + 72);
   };
   const c2 = W / 2 + 20;
-  stat(M, 920, 'Total selesai', String(total));
-  stat(c2, 920, 'Skor 30 hari', `${rate}%`);
-  stat(M, 1060, 'Streak terpanjang', `${bestStreak(habit, todayDate)} hari`);
-  stat(c2, 1060, 'Mulai sejak', keys.length ? short(parseKey(keys[0])) : '–');
+  stat(M, 900, 'Total selesai', String(total));
+  stat(c2, 900, 'Skor 30 hari', `${rate}%`);
+  stat(M, 1030, 'Streak terpanjang', `${bestStreak(habit, todayDate)} hari`);
+  stat(c2, 1030, 'Mulai sejak', keys.length ? short(parseKey(keys[0])) : '–');
 
   // Footer
   ctx.fillStyle = c.ink;
-  ctx.font = `600 40px ${FONT_DISPLAY}`;
-  ctx.fillText('Kebiasaan Harian', M, H - 90);
+  ctx.font = `600 34px ${FONT_DISPLAY}`;
+  ctx.fillText('Kebiasaan Harian', M, H - 86);
   ctx.fillStyle = c.soft;
-  ctx.font = `400 28px ${FONT_UI}`;
+  ctx.font = `400 24px ${FONT_UI}`;
   ctx.fillText(
     `${total} CATATAN · ${todayDate.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: '2-digit' })}`,
     M,

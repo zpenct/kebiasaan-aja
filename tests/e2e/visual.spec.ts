@@ -77,7 +77,10 @@ const SHOTS: Shot[] = [
   },
   {
     name: '05-bagikan-edit',
-    ref: 'design/screens/05-bagikan-edit.png',
+    // Kartu pratinjau dirapikan atas permintaan pemilik (teks lebih kecil, scrim lebih terang,
+    // legenda tidak tumpang tindih), jadi acuannya hasil implementasi.
+    ref: '',
+    own: 'tests/e2e/baseline/05-bagikan-edit.png',
     fullPage: false,
     prepare: async (p) => {
       await tab(p, 'stats');
@@ -85,8 +88,6 @@ const SHOTS: Shot[] = [
       await p.getByRole('button', { name: 'Tanpa foto, pakai warna kebiasaan' }).click();
       await p.waitForTimeout(400);
     },
-    tolerance: 0.02,
-    reason: 'huruf (lihat 01)',
   },
   {
     name: '06-ubah-kebiasaan',
